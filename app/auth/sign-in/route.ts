@@ -21,6 +21,7 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null)
   const email = sanitizeEmail(body?.email)
   const password = typeof body?.password === 'string' ? body.password : ''
+  const captchaToken = typeof body?.captchaToken === 'string' ? body.captchaToken : undefined
 
   if (!isValidEmail(email) || !password || password.length > 128) {
     return NextResponse.json(
@@ -70,6 +71,7 @@ export async function POST(request: NextRequest) {
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password,
+    options: captchaToken ? { captchaToken } : undefined,
   })
 
   if (error) {

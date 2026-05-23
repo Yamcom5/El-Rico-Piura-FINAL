@@ -1,8 +1,9 @@
 'use client'
 
 import type { FormEvent } from 'react'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import Link from 'next/link'
+import { AuthCaptcha, isCaptchaEnabled } from '@/components/auth/auth-captcha'
 import { ClientAlert } from '@/components/shop/client-feedback'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -14,6 +15,12 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [captchaToken, setCaptchaToken] = useState('')
+  const [captchaResetKey, setCaptchaResetKey] = useState(0)
+
+  const resetCaptcha = useCallback(() => {
+    setCaptchaToken('')
+  }, [])
 
   const handleLogin = async (event: FormEvent) => {
     event.preventDefault()
@@ -21,6 +28,11 @@ export default function LoginPage() {
 
     if (!email.trim() || !password) {
       setError('Ingresa tu correo y contraseña.')
+      return
+    }
+
+    if (isCaptchaEnabled() && !captchaToken) {
+      setError('Completa la verificacion anti-bots.')
       return
     }
 
@@ -38,6 +50,7 @@ export default function LoginPage() {
           email: email.trim(),
           password,
           redirect,
+          captchaToken,
         }),
       })
 
@@ -54,6 +67,7 @@ export default function LoginPage() {
       setError('Ocurrió un error. Por favor intenta nuevamente.')
     } finally {
       setLoading(false)
+      setCaptchaResetKey((current) => current + 1)
     }
   }
 
@@ -103,6 +117,12 @@ export default function LoginPage() {
                   required
                 />
               </div>
+
+              <AuthCaptcha
+                onVerify={setCaptchaToken}
+                onReset={resetCaptcha}
+                resetKey={captchaResetKey}
+              />
 
               <Button
                 type="submit"

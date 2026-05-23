@@ -1,8 +1,9 @@
 'use client'
 
 import type { FormEvent } from 'react'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
+import { AuthCaptcha, isCaptchaEnabled } from '@/components/auth/auth-captcha'
 import { ClientAlert } from '@/components/shop/client-feedback'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -20,6 +21,12 @@ export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [captchaToken, setCaptchaToken] = useState('')
+  const [captchaResetKey, setCaptchaResetKey] = useState(0)
+
+  const resetCaptcha = useCallback(() => {
+    setCaptchaToken('')
+  }, [])
 
   useEffect(() => {
     const nextResetMode = new URLSearchParams(window.location.search).get('mode') === 'reset'
@@ -64,6 +71,11 @@ export default function ForgotPasswordPage() {
       return
     }
 
+    if (isCaptchaEnabled() && !captchaToken) {
+      setError('Completa la verificacion anti-bots.')
+      return
+    }
+
     setLoading(true)
 
     try {
@@ -73,6 +85,7 @@ export default function ForgotPasswordPage() {
 
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
         redirectTo: redirectTo.toString(),
+        captchaToken,
       })
 
       if (error) {
@@ -86,6 +99,7 @@ export default function ForgotPasswordPage() {
       setError('No se pudo enviar el enlace. Intenta nuevamente.')
     } finally {
       setLoading(false)
+      setCaptchaResetKey((current) => current + 1)
     }
   }
 
@@ -230,6 +244,12 @@ export default function ForgotPasswordPage() {
                         required
                       />
                     </div>
+
+                    <AuthCaptcha
+                      onVerify={setCaptchaToken}
+                      onReset={resetCaptcha}
+                      resetKey={captchaResetKey}
+                    />
 
                     <Button
                       type="submit"

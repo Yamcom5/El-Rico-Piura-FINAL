@@ -1,7 +1,8 @@
 'use client'
 
 import type { FormEvent } from 'react'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
+import { AuthCaptcha, isCaptchaEnabled } from '@/components/auth/auth-captcha'
 import { ClientAlert } from '@/components/shop/client-feedback'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -16,6 +17,12 @@ export default function PasswordPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [captchaToken, setCaptchaToken] = useState('')
+  const [captchaResetKey, setCaptchaResetKey] = useState(0)
+
+  const resetCaptcha = useCallback(() => {
+    setCaptchaToken('')
+  }, [])
 
   const handleChangePassword = async (event: FormEvent) => {
     event.preventDefault()
@@ -47,6 +54,11 @@ export default function PasswordPage() {
       return
     }
 
+    if (isCaptchaEnabled() && !captchaToken) {
+      setError('Completa la verificacion anti-bots.')
+      return
+    }
+
     setLoading(true)
 
     try {
@@ -62,6 +74,7 @@ export default function PasswordPage() {
       const { error: verifyError } = await supabase.auth.signInWithPassword({
         email: user.email,
         password: currentPassword,
+        options: captchaToken ? { captchaToken } : undefined,
       })
 
       if (verifyError) {
@@ -84,6 +97,7 @@ export default function PasswordPage() {
       setError('No se pudo cambiar la contraseña. Intenta nuevamente.')
     } finally {
       setLoading(false)
+      setCaptchaResetKey((current) => current + 1)
     }
   }
 
@@ -143,6 +157,12 @@ export default function PasswordPage() {
               required
             />
           </div>
+
+          <AuthCaptcha
+            onVerify={setCaptchaToken}
+            onReset={resetCaptcha}
+            resetKey={captchaResetKey}
+          />
 
           <Button
             type="submit"

@@ -1,9 +1,10 @@
 'use client'
 
 import type { FormEvent } from 'react'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { AuthCaptcha, isCaptchaEnabled } from '@/components/auth/auth-captcha'
 import { ClientAlert } from '@/components/shop/client-feedback'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -19,7 +20,13 @@ export default function SignUpPage() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [captchaToken, setCaptchaToken] = useState('')
+  const [captchaResetKey, setCaptchaResetKey] = useState(0)
   const router = useRouter()
+
+  const resetCaptcha = useCallback(() => {
+    setCaptchaToken('')
+  }, [])
 
   const handleSignUp = async (event: FormEvent) => {
     event.preventDefault()
@@ -45,6 +52,11 @@ export default function SignUpPage() {
       return
     }
 
+    if (isCaptchaEnabled() && !captchaToken) {
+      setError('Completa la verificacion anti-bots.')
+      return
+    }
+
     setLoading(true)
 
     try {
@@ -56,6 +68,7 @@ export default function SignUpPage() {
           emailRedirectTo:
             process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL ??
             `${window.location.origin}/auth/callback`,
+          captchaToken,
           data: {
             first_name: firstName.trim(),
             last_name: lastName.trim(),
@@ -75,6 +88,7 @@ export default function SignUpPage() {
       setError('Ocurrió un error. Por favor intenta nuevamente.')
     } finally {
       setLoading(false)
+      setCaptchaResetKey((current) => current + 1)
     }
   }
 
@@ -169,6 +183,12 @@ export default function SignUpPage() {
                   required
                 />
               </div>
+
+              <AuthCaptcha
+                onVerify={setCaptchaToken}
+                onReset={resetCaptcha}
+                resetKey={captchaResetKey}
+              />
 
               <Button
                 type="submit"
