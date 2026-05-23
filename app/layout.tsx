@@ -1,7 +1,14 @@
 import type { Metadata, Viewport } from 'next'
+import { Poppins } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { CartProvider } from '@/lib/cart-context'
 import './globals.css'
+
+const poppins = Poppins({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700', '800', '900'],
+  variable: '--font-poppins',
+})
 
 export const metadata: Metadata = {
   title: 'El Rico Piura - Delivery de Comida Peruana',
@@ -37,7 +44,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" className="bg-background">
-      <body className="font-sans antialiased bg-background text-foreground">
+      <body className={`${poppins.variable} font-sans antialiased bg-background text-foreground`}>
         <CartProvider>
           {children}
         </CartProvider>
