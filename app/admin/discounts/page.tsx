@@ -2,9 +2,13 @@
 
 import { useEffect, useState } from 'react'
 import { AdminEmptyState } from '@/components/admin/admin-empty-state'
+import { AdminFormActions } from '@/components/admin/admin-form-actions'
+import { AdminPageHeader } from '@/components/admin/admin-page-header'
+import { AdminStatusMessage } from '@/components/admin/admin-status-message'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import { createClient } from '@/lib/supabase/client'
 import { CalendarDays, Edit2, Loader2, Plus, Trash2 } from 'lucide-react'
 
@@ -135,7 +139,7 @@ export default function DiscountsPage() {
     const value = Number(formData.value)
 
     if (!formData.name.trim() || !Number.isFinite(value) || value <= 0) {
-      setError('Completa nombre y valor valido.')
+      setError('Completa nombre y valor válido.')
       return
     }
 
@@ -150,7 +154,7 @@ export default function DiscountsPage() {
     }
 
     if (formData.target_type === 'category' && !formData.category_id) {
-      setError('Selecciona una categoria para aplicar el descuento.')
+      setError('Selecciona una categoría para aplicar el descuento.')
       return
     }
 
@@ -218,7 +222,7 @@ export default function DiscountsPage() {
   const getTargetLabel = (discount: Discount) => {
     if (discount.target_type === 'global') return 'Todos los productos'
     if (discount.target_type === 'category') {
-      return categories.find((category) => category.id === discount.category_id)?.name || 'Categoria'
+      return categories.find((category) => category.id === discount.category_id)?.name || 'Categoría'
     }
     return products.find((product) => product.id === discount.product_id)?.name || 'Producto'
   }
@@ -239,32 +243,18 @@ export default function DiscountsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground">Descuentos</h1>
-          <p className="mt-1 text-muted-foreground">
-            Promociones con historial, vigencia y alcance configurable.
-          </p>
-        </div>
-        {!showForm && (
+      <AdminPageHeader
+        title="Descuentos"
+        description="Promociones con historial, vigencia y alcance configurable."
+        action={!showForm && (
           <Button onClick={openNew}>
             <Plus className="mr-2 h-4 w-4" />
             Nuevo descuento
           </Button>
         )}
-      </div>
+      />
 
-      {(error || message) && (
-        <div
-          className={`rounded-lg border px-3 py-2 text-sm ${
-            error
-              ? 'border-destructive/30 bg-destructive/10 text-destructive'
-              : 'border-green-200 bg-green-50 text-green-800'
-          }`}
-        >
-          {error || message}
-        </div>
-      )}
+      <AdminStatusMessage error={error} message={message} />
 
       {!showForm && (
         <div className="grid gap-4 md:grid-cols-4">
@@ -302,7 +292,7 @@ export default function DiscountsPage() {
               <div>
                 <CardTitle>{editing ? 'Editar descuento' : 'Nuevo descuento'}</CardTitle>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Define alcance, valor y vigencia de la promocion.
+                  Define alcance, valor y vigencia de la promoción.
                 </p>
               </div>
               <div className="rounded-full border bg-background px-3 py-1 text-xs font-semibold text-muted-foreground">
@@ -376,7 +366,7 @@ export default function DiscountsPage() {
                     })
                   }}
                 >
-                  <option value="category">Categoria</option>
+                  <option value="category">Categoría</option>
                   <option value="product">Producto</option>
                   <option value="global">Todos los productos</option>
                 </select>
@@ -386,7 +376,7 @@ export default function DiscountsPage() {
             {formData.target_type !== 'global' && (
               <section className="space-y-2">
                 <label htmlFor="discount-target" className="text-sm font-semibold text-foreground">
-                  {formData.target_type === 'category' ? 'Categoria afectada' : 'Producto afectado'}
+                  {formData.target_type === 'category' ? 'Categoría afectada' : 'Producto afectado'}
                 </label>
                 {formData.target_type === 'category' ? (
                   <select
@@ -447,19 +437,19 @@ export default function DiscountsPage() {
 
             <div className="space-y-2">
               <label htmlFor="discount-description" className="text-sm font-semibold text-foreground">
-                Descripcion interna
+                Descripción interna
               </label>
-              <textarea
+              <Textarea
                 id="discount-description"
-                className="min-h-24 w-full rounded-lg border bg-background px-3 py-2 text-sm"
-                placeholder="Motivo o condiciones de la promocion"
+                className="min-h-24"
+                placeholder="Motivo o condiciones de la promoción"
                 value={formData.description}
                 onChange={(event) => setFormData({ ...formData, description: event.target.value })}
               />
             </div>
 
             <section className="rounded-xl border bg-background p-4">
-              <p className="text-xs font-semibold uppercase text-muted-foreground">Resumen de aplicacion</p>
+              <p className="text-xs font-semibold uppercase text-muted-foreground">Resumen de aplicación</p>
               <div className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
                 <div>
                   <p className="text-muted-foreground">Descuento</p>
@@ -473,7 +463,7 @@ export default function DiscountsPage() {
                     {formData.target_type === 'global'
                       ? 'Todos los productos'
                       : formData.target_type === 'category'
-                        ? categories.find((category) => category.id === formData.category_id)?.name || 'Sin categoria'
+                        ? categories.find((category) => category.id === formData.category_id)?.name || 'Sin categoría'
                         : products.find((product) => product.id === formData.product_id)?.name || 'Sin producto'}
                   </p>
                 </div>
@@ -495,14 +485,7 @@ export default function DiscountsPage() {
               Descuento activo
             </label>
 
-            <div className="flex gap-2">
-              <Button onClick={save} disabled={saving} className="flex-1">
-                {saving ? 'Guardando...' : 'Guardar'}
-              </Button>
-              <Button variant="outline" onClick={() => setShowForm(false)} className="flex-1">
-                Cancelar
-              </Button>
-            </div>
+            <AdminFormActions saving={saving} onSave={save} onCancel={() => setShowForm(false)} />
           </CardContent>
         </Card>
       )}

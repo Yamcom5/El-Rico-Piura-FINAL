@@ -2,9 +2,14 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { AdminEmptyState } from '@/components/admin/admin-empty-state'
+import { AdminFormActions } from '@/components/admin/admin-form-actions'
+import { AdminPageHeader } from '@/components/admin/admin-page-header'
+import { AdminStatusBadge } from '@/components/admin/admin-status-badge'
+import { AdminStatusMessage } from '@/components/admin/admin-status-message'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import { createClient } from '@/lib/supabase/client'
 import { Edit2, Loader2, Plus, Power, Trash2 } from 'lucide-react'
 
@@ -53,7 +58,7 @@ export default function CategoriesPage() {
       setCategories((data || []) as Category[])
     } catch (error) {
       console.error('Error loading categories:', error)
-      setFormError('No se pudieron cargar las categorias.')
+      setFormError('No se pudieron cargar las categorías.')
     } finally {
       setLoading(false)
     }
@@ -89,7 +94,7 @@ export default function CategoriesPage() {
     const result = await response.json()
 
     if (!response.ok) {
-      throw new Error(result.error || 'Error al guardar la categoria.')
+      throw new Error(result.error || 'Error al guardar la categoría.')
     }
   }
 
@@ -98,7 +103,7 @@ export default function CategoriesPage() {
     setFormMessage('')
 
     if (!formData.name.trim()) {
-      setFormError('Por favor ingresa el nombre de la categoria.')
+      setFormError('Por favor ingresa el nombre de la categoría.')
       return
     }
 
@@ -111,11 +116,11 @@ export default function CategoriesPage() {
         is_active: formData.is_active,
       })
       await loadCategories()
-      setFormMessage(editing ? 'Categoria actualizada correctamente.' : 'Categoria creada correctamente.')
+      setFormMessage(editing ? 'Categoría actualizada correctamente.' : 'Categoría creada correctamente.')
       setShowForm(false)
     } catch (error) {
       console.error('Error saving category:', error)
-      setFormError(error instanceof Error ? error.message : 'Error al guardar la categoria.')
+      setFormError(error instanceof Error ? error.message : 'Error al guardar la categoría.')
     } finally {
       setSaving(false)
     }
@@ -135,19 +140,19 @@ export default function CategoriesPage() {
       await loadCategories()
       setFormMessage(
         category.is_active
-          ? 'Categoria desactivada correctamente.'
-          : 'Categoria activada correctamente.',
+          ? 'Categoría desactivada correctamente.'
+          : 'Categoría activada correctamente.',
       )
     } catch (error) {
       console.error('Error updating category status:', error)
-      setFormError(error instanceof Error ? error.message : 'No se pudo actualizar la categoria.')
+      setFormError(error instanceof Error ? error.message : 'No se pudo actualizar la categoría.')
     } finally {
       setUpdatingId(null)
     }
   }
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Eliminar esta categoria?')) return
+    if (!confirm('¿Eliminar esta categoría?')) return
 
     try {
       setFormError('')
@@ -159,13 +164,13 @@ export default function CategoriesPage() {
       const result = await response.json()
 
       if (!response.ok) {
-        throw new Error(result.error || 'Error al eliminar la categoria.')
+        throw new Error(result.error || 'Error al eliminar la categoría.')
       }
       await loadCategories()
-      setFormMessage('Categoria eliminada correctamente.')
+      setFormMessage('Categoría eliminada correctamente.')
     } catch (error) {
       console.error('Error deleting category:', error)
-      setFormError(error instanceof Error ? error.message : 'Error al eliminar la categoria.')
+      setFormError(error instanceof Error ? error.message : 'Error al eliminar la categoría.')
     }
   }
 
@@ -179,18 +184,16 @@ export default function CategoriesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground">Categorias</h1>
-          <p className="mt-1 text-muted-foreground">Gestion de categorias visibles en el catalogo.</p>
-        </div>
-        {!showForm && (
+      <AdminPageHeader
+        title="Categorías"
+        description="Gestión de categorías visibles en el catálogo."
+        action={!showForm && (
           <Button onClick={handleAddNew} className="bg-primary hover:bg-primary/90">
             <Plus className="mr-2 h-4 w-4" />
-            Nueva categoria
+            Nueva categoría
           </Button>
         )}
-      </div>
+      />
 
       {!showForm && (
         <div className="grid gap-4 sm:grid-cols-3">
@@ -215,22 +218,12 @@ export default function CategoriesPage() {
         </div>
       )}
 
-      {(formError || formMessage) && (
-        <div
-          className={`rounded-lg border px-3 py-2 text-sm ${
-            formError
-              ? 'border-destructive/30 bg-destructive/10 text-destructive'
-              : 'border-green-200 bg-green-50 text-green-800'
-          }`}
-        >
-          {formError || formMessage}
-        </div>
-      )}
+      <AdminStatusMessage error={formError} message={formMessage} />
 
       {showForm && (
         <Card>
           <CardHeader className="border-b bg-muted/40">
-            <CardTitle>{editing ? 'Editar categoria' : 'Nueva categoria'}</CardTitle>
+            <CardTitle>{editing ? 'Editar categoría' : 'Nueva categoría'}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 p-5">
             <div className="space-y-2">
@@ -246,14 +239,14 @@ export default function CategoriesPage() {
             </div>
             <div className="space-y-2">
               <label htmlFor="category-description" className="text-sm font-medium">
-                Descripcion
+                Descripción
               </label>
-              <textarea
+              <Textarea
                 id="category-description"
                 value={formData.description}
                 onChange={(event) => setFormData({ ...formData, description: event.target.value })}
-                className="min-h-24 w-full rounded-lg border bg-background px-3 py-2 text-sm"
-                placeholder="Texto breve para identificar la categoria."
+                className="min-h-24"
+                placeholder="Texto breve para identificar la categoría."
               />
             </div>
             <label
@@ -267,23 +260,9 @@ export default function CategoriesPage() {
                 onChange={(event) => setFormData({ ...formData, is_active: event.target.checked })}
                 className="rounded"
               />
-              Categoria activa en el catalogo
+              Categoría activa en el catálogo
             </label>
-            <div className="flex gap-2">
-              <Button onClick={handleSave} disabled={saving} className="flex-1 bg-primary hover:bg-primary/90">
-                {saving ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Guardando...
-                  </>
-                ) : (
-                  'Guardar'
-                )}
-              </Button>
-              <Button onClick={() => setShowForm(false)} variant="outline" className="flex-1" disabled={saving}>
-                Cancelar
-              </Button>
-            </div>
+            <AdminFormActions saving={saving} onSave={handleSave} onCancel={() => setShowForm(false)} />
           </CardContent>
         </Card>
       )}
@@ -291,7 +270,7 @@ export default function CategoriesPage() {
       {!showForm && (
         <Card>
           <CardHeader>
-            <CardTitle>Categorias ({categories.length})</CardTitle>
+            <CardTitle>Categorías ({categories.length})</CardTitle>
           </CardHeader>
           <CardContent>
             {categories.length > 0 ? (
@@ -302,18 +281,14 @@ export default function CategoriesPage() {
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="font-semibold text-foreground">{category.name}</p>
-                          <span
-                            className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                              category.is_active
-                                ? 'bg-green-100 text-green-800'
-                                : 'bg-red-100 text-red-800'
-                            }`}
-                          >
-                            {category.is_active ? 'Activa' : 'Inactiva'}
-                          </span>
+                          <AdminStatusBadge
+                            active={category.is_active}
+                            activeLabel="Activa"
+                            inactiveLabel="Inactiva"
+                          />
                         </div>
                         <p className="mt-2 text-sm text-muted-foreground">
-                          {category.description || 'Sin descripcion registrada.'}
+                          {category.description || 'Sin descripción registrada.'}
                         </p>
                       </div>
                       <div className="flex shrink-0 gap-2">
@@ -322,7 +297,7 @@ export default function CategoriesPage() {
                           variant="outline"
                           onClick={() => handleToggleActive(category)}
                           disabled={updatingId === category.id}
-                          aria-label={`${category.is_active ? 'Desactivar' : 'Activar'} categoria ${category.name}`}
+                          aria-label={`${category.is_active ? 'Desactivar' : 'Activar'} categoría ${category.name}`}
                           title={category.is_active ? 'Desactivar' : 'Activar'}
                         >
                           {updatingId === category.id ? (
@@ -335,7 +310,7 @@ export default function CategoriesPage() {
                           size="icon"
                           variant="outline"
                           onClick={() => handleEdit(category)}
-                          aria-label={`Editar categoria ${category.name}`}
+                          aria-label={`Editar categoría ${category.name}`}
                         >
                           <Edit2 className="h-4 w-4" />
                         </Button>
@@ -343,7 +318,7 @@ export default function CategoriesPage() {
                           size="icon"
                           variant="outline"
                           onClick={() => handleDelete(category.id)}
-                          aria-label={`Eliminar categoria ${category.name}`}
+                          aria-label={`Eliminar categoría ${category.name}`}
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -353,7 +328,7 @@ export default function CategoriesPage() {
                 ))}
               </div>
             ) : (
-              <AdminEmptyState title="No hay categorias registradas" />
+              <AdminEmptyState title="No hay categorías registradas" />
             )}
           </CardContent>
         </Card>

@@ -2,9 +2,14 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { AdminEmptyState } from '@/components/admin/admin-empty-state'
+import { AdminFormActions } from '@/components/admin/admin-form-actions'
+import { AdminPageHeader } from '@/components/admin/admin-page-header'
+import { AdminStatusBadge } from '@/components/admin/admin-status-badge'
+import { AdminStatusMessage } from '@/components/admin/admin-status-message'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import { createClient } from '@/lib/supabase/client'
 import { Edit2, ImageIcon, Layers3, Loader2, PackagePlus, Plus, Trash2 } from 'lucide-react'
 
@@ -190,7 +195,7 @@ export default function ExtrasPage() {
     const price = Number(formData.price || 0)
 
     if (!formData.name.trim() || !Number.isFinite(price) || price < 0) {
-      setError('Completa nombre y precio valido.')
+      setError('Completa nombre y precio válido.')
       return
     }
 
@@ -238,7 +243,7 @@ export default function ExtrasPage() {
   const getAssignmentSummary = (extraId: string) => {
     const categoryCount = categoryLinks.filter((link) => link.extra_id === extraId).length
     const productCount = productLinks.filter((link) => link.extra_id === extraId).length
-    return `${categoryCount} categorias, ${productCount} productos`
+    return `${categoryCount} categorías, ${productCount} productos`
   }
 
   if (loading) {
@@ -257,32 +262,18 @@ export default function ExtrasPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground">Extras</h1>
-          <p className="mt-1 text-muted-foreground">
-            Consumibles asignables por categoria, por producto o por ambos.
-          </p>
-        </div>
-        {!showForm && (
+      <AdminPageHeader
+        title="Extras"
+        description="Consumibles asignables por categoría, por producto o por ambos."
+        action={!showForm && (
           <Button onClick={openNew}>
             <Plus className="mr-2 h-4 w-4" />
             Nuevo extra
           </Button>
         )}
-      </div>
+      />
 
-      {(error || message) && (
-        <div
-          className={`rounded-lg border px-3 py-2 text-sm ${
-            error
-              ? 'border-destructive/30 bg-destructive/10 text-destructive'
-              : 'border-green-200 bg-green-50 text-green-800'
-          }`}
-        >
-          {error || message}
-        </div>
-      )}
+      <AdminStatusMessage error={error} message={message} />
 
       {!showForm && (
         <div className="grid gap-4 md:grid-cols-3">
@@ -329,7 +320,7 @@ export default function ExtrasPage() {
               <div>
                 <CardTitle>{editing ? 'Editar extra' : 'Nuevo extra'}</CardTitle>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Asigna el extra a categorias completas o a productos especificos.
+                  Asigna el extra a categorías completas o a productos específicos.
                 </p>
               </div>
               <div className="rounded-full border bg-background px-3 py-1 text-xs font-semibold text-muted-foreground">
@@ -398,11 +389,11 @@ export default function ExtrasPage() {
 
             <div className="space-y-2">
               <label htmlFor="extra-description" className="text-sm font-semibold text-foreground">
-                Descripcion
+                Descripción
               </label>
-              <textarea
+              <Textarea
                 id="extra-description"
-                className="min-h-24 w-full rounded-lg border bg-background px-3 py-2 text-sm"
+                className="min-h-24"
                 placeholder="Detalle breve del extra"
                 value={formData.description}
                 onChange={(event) => setFormData({ ...formData, description: event.target.value })}
@@ -413,9 +404,9 @@ export default function ExtrasPage() {
               <div className="rounded-xl border bg-muted/20 p-4">
                 <div className="mb-3 flex items-start justify-between gap-3">
                   <div>
-                    <h3 className="font-semibold text-foreground">Asignar por categoria</h3>
+                    <h3 className="font-semibold text-foreground">Asignar por categoría</h3>
                     <p className="text-xs text-muted-foreground">
-                      El extra aparecera en todos los productos activos de la categoria.
+                      El extra aparecerá en todos los productos activos de la categoría.
                     </p>
                   </div>
                   <Layers3 className="h-5 w-5 text-primary" />
@@ -442,7 +433,7 @@ export default function ExtrasPage() {
                             setAssignmentQuantity(current, category.id, event.target.value),
                           )
                         }
-                        aria-label={`Cantidad maxima para ${category.name}`}
+                        aria-label={`Cantidad máxima para ${category.name}`}
                       />
                     </label>
                   ))}
@@ -453,7 +444,7 @@ export default function ExtrasPage() {
                 <div className="mb-3">
                   <h3 className="font-semibold text-foreground">Asignar por producto</h3>
                   <p className="text-xs text-muted-foreground">
-                    Usalo para productos que necesiten una excepcion o un extra propio.
+                    Úsalo para productos que necesiten una excepción o un extra propio.
                   </p>
                 </div>
                 <div className="max-h-72 space-y-3 overflow-y-auto pr-1">
@@ -485,7 +476,7 @@ export default function ExtrasPage() {
                                   setAssignmentQuantity(current, product.id, event.target.value),
                                 )
                               }
-                              aria-label={`Cantidad maxima para ${product.name}`}
+                              aria-label={`Cantidad máxima para ${product.name}`}
                             />
                           </label>
                         ))}
@@ -505,14 +496,7 @@ export default function ExtrasPage() {
               Extra activo
             </label>
 
-            <div className="flex gap-2">
-              <Button onClick={handleSave} disabled={saving} className="flex-1">
-                {saving ? 'Guardando...' : 'Guardar'}
-              </Button>
-              <Button variant="outline" onClick={() => setShowForm(false)} className="flex-1">
-                Cancelar
-              </Button>
-            </div>
+            <AdminFormActions saving={saving} onSave={handleSave} onCancel={() => setShowForm(false)} />
           </CardContent>
         </Card>
       )}
@@ -540,15 +524,7 @@ export default function ExtrasPage() {
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="font-semibold">{extra.name}</p>
-                          <span
-                            className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                              extra.is_active
-                                ? 'bg-green-100 text-green-800'
-                                : 'bg-red-100 text-red-800'
-                            }`}
-                          >
-                            {extra.is_active ? 'Activo' : 'Inactivo'}
-                          </span>
+                          <AdminStatusBadge active={extra.is_active} />
                         </div>
                         <p className="mt-1 text-lg font-bold text-primary">
                           S/. {Number(extra.price).toFixed(2)}

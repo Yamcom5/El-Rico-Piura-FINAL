@@ -4,17 +4,23 @@ import { useEffect, useMemo, useState } from 'react'
 import { AdminDataTable } from '@/components/admin/admin-data-table'
 import { AdminEmptyState } from '@/components/admin/admin-empty-state'
 import { AdminFilters } from '@/components/admin/admin-filters'
+import { AdminFormActions } from '@/components/admin/admin-form-actions'
+import { AdminPageHeader } from '@/components/admin/admin-page-header'
 import { AdminPagination } from '@/components/admin/admin-pagination'
+import { AdminSearchInput } from '@/components/admin/admin-search-input'
+import { AdminStatusBadge } from '@/components/admin/admin-status-badge'
+import { AdminStatusMessage } from '@/components/admin/admin-status-message'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import {
   getAdminProductsData,
   type AdminCategory,
   type AdminProduct,
 } from '@/lib/admin-data'
 import { createClient } from '@/lib/supabase/client'
-import { Edit2, Loader2, Plus, Search, Trash2 } from 'lucide-react'
+import { Edit2, Loader2, Plus, Trash2 } from 'lucide-react'
 
 const PAGE_SIZE = 8
 
@@ -277,18 +283,16 @@ export default function ProductsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground">Productos</h1>
-          <p className="mt-1 text-muted-foreground">Gestión de productos del menú</p>
-        </div>
-        {!showForm && (
+      <AdminPageHeader
+        title="Productos"
+        description="Gestión de productos del menú"
+        action={!showForm && (
           <Button onClick={handleAddNew} className="bg-primary hover:bg-primary/90">
             <Plus className="mr-2 h-4 w-4" />
             Nuevo Producto
           </Button>
         )}
-      </div>
+      />
 
       {showForm && (
         <Card>
@@ -296,11 +300,7 @@ export default function ProductsPage() {
             <CardTitle>{editing ? 'Editar Producto' : 'Nuevo Producto'}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            {formError && (
-              <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                {formError}
-              </div>
-            )}
+            <AdminStatusMessage error={formError} />
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
@@ -383,14 +383,14 @@ export default function ProductsPage() {
               <label htmlFor="product-description" className="text-sm font-medium text-foreground">
                 Descripción
               </label>
-              <textarea
+              <Textarea
                 id="product-description"
                 value={formData.description}
                 onChange={(event) =>
                   setFormData({ ...formData, description: event.target.value })
                 }
                 placeholder="Descripción del producto"
-                className="min-h-24 w-full rounded-lg border bg-background px-3 py-2 text-foreground"
+                className="min-h-24"
               />
             </div>
 
@@ -436,7 +436,7 @@ export default function ProductsPage() {
                         {checked && (
                           <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_120px] sm:items-center">
                             <p className="text-xs text-muted-foreground">
-                              Cantidad maxima seleccionable por pedido.
+                              Cantidad máxima seleccionable por pedido.
                             </p>
                             <Input
                               type="number"
@@ -452,7 +452,7 @@ export default function ProductsPage() {
                                   },
                                 })
                               }
-                              aria-label={`Cantidad maxima de ${extra.name}`}
+                              aria-label={`Cantidad máxima de ${extra.name}`}
                             />
                           </div>
                         )}
@@ -463,30 +463,7 @@ export default function ProductsPage() {
               )}
             </div>
 
-            <div className="flex gap-2 pt-4">
-              <Button
-                onClick={handleSave}
-                disabled={saving}
-                className="flex-1 bg-primary hover:bg-primary/90"
-              >
-                {saving ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Guardando...
-                  </>
-                ) : (
-                  'Guardar'
-                )}
-              </Button>
-              <Button
-                onClick={() => setShowForm(false)}
-                variant="outline"
-                className="flex-1"
-                disabled={saving}
-              >
-                Cancelar
-              </Button>
-            </div>
+            <AdminFormActions saving={saving} onSave={handleSave} onCancel={() => setShowForm(false)} />
           </CardContent>
         </Card>
       )}
@@ -494,16 +471,12 @@ export default function ProductsPage() {
       {!showForm && (
         <>
           <AdminFilters columns="lg:grid-cols-[1fr_220px_180px]">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={searchTerm}
-                onChange={(event) => setSearchTerm(event.target.value)}
-                placeholder="Buscar producto"
-                className="pl-9"
-                aria-label="Buscar productos"
-              />
-            </div>
+            <AdminSearchInput
+              value={searchTerm}
+              onChange={setSearchTerm}
+              placeholder="Buscar producto"
+              aria-label="Buscar productos"
+            />
             <select
               value={categoryFilter}
               onChange={(event) => setCategoryFilter(event.target.value)}
@@ -537,15 +510,7 @@ export default function ProductsPage() {
             </CardHeader>
             <CardContent>
               {(formError || formMessage) && (
-                <div
-                  className={`mb-4 rounded-lg border px-3 py-2 text-sm ${
-                    formError
-                      ? 'border-destructive/30 bg-destructive/10 text-destructive'
-                      : 'border-green-200 bg-green-50 text-green-800'
-                  }`}
-                >
-                  {formError || formMessage}
-                </div>
+                <AdminStatusMessage error={formError} message={formMessage} className="mb-4" />
               )}
               <AdminDataTable
                 columns={PRODUCT_COLUMNS}
@@ -564,15 +529,11 @@ export default function ProductsPage() {
                   }
                   if (columnKey === 'status') {
                     return (
-                      <span
-                        className={`inline-block rounded px-2 py-1 text-xs font-medium ${
-                          product.is_available
-                            ? 'bg-green-100 text-green-800'
-                            : 'bg-red-100 text-red-800'
-                        }`}
-                      >
-                        {product.is_available ? 'Disponible' : 'No disponible'}
-                      </span>
+                      <AdminStatusBadge
+                        active={product.is_available}
+                        activeLabel="Disponible"
+                        inactiveLabel="No disponible"
+                      />
                     )
                   }
 
