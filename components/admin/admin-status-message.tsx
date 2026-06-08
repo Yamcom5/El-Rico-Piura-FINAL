@@ -14,7 +14,7 @@ export function AdminStatusMessage({ error, message, className }: AdminStatusMes
   return (
     <div
       className={cn(
-        'rounded-lg border px-3 py-2 text-sm',
+        'rounded-xl border px-4 py-3 text-sm font-medium shadow-sm',
         error
           ? 'border-destructive/30 bg-destructive/10 text-destructive'
           : 'border-green-200 bg-green-50 text-green-800',

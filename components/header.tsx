@@ -1,8 +1,10 @@
 'use client'
 
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import { LogOut, Menu, ReceiptText, ShoppingCart, User } from 'lucide-react'
+import { HeaderProductSearch } from '@/components/header-product-search'
 import { Button } from '@/components/ui/button'
 import { useUser } from '@/hooks/use-user'
 import { useCart } from '@/lib/cart-context'
@@ -11,6 +13,7 @@ import { createClient } from '@/lib/supabase/client'
 export function Header() {
   const { user, loading } = useUser()
   const { items } = useCart()
+  const pathname = usePathname()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   const handleLogout = async () => {
@@ -24,25 +27,31 @@ export function Header() {
   }
 
   const cartCount = items.reduce((sum, item) => sum + item.quantity, 0)
+  const cartTotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-card/85 shadow-sm shadow-primary/5 backdrop-blur-xl supports-[backdrop-filter]:bg-card/70">
+    <header className="sticky top-0 z-40 border-b bg-card/90 shadow-sm shadow-primary/5 backdrop-blur-xl supports-[backdrop-filter]:bg-card/78">
       <div className="page-shell">
         <div className="flex h-16 items-center justify-between">
-          <Link href="/shop" className="flex items-center gap-3 font-bold text-xl">
+          <Link href="/shop" className="flex items-center gap-3 text-xl font-bold">
             <span className="brand-mark">RP</span>
-            <span className="hidden sm:inline text-foreground">El Rico Piura</span>
+            <span className="hidden text-foreground sm:inline">El Rico Piura</span>
           </Link>
 
           <div className="hidden items-center gap-6 md:flex">
-            <Link href="/shop" className="text-sm font-semibold text-muted-foreground transition hover:text-foreground">
-              Catalogo
+            <Link
+              href="/menu"
+              className={`text-sm font-semibold transition ${
+                pathname === '/menu' ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              Menu
             </Link>
             {user && (
               <>
                 <Link href="/orders" className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition hover:text-foreground">
                   <ReceiptText className="h-4 w-4" />
-                  Mis Pedidos
+                  Mis pedidos
                 </Link>
                 <Link href="/profile" className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition hover:text-foreground">
                   <User className="h-4 w-4" />
@@ -53,16 +62,20 @@ export function Header() {
           </div>
 
           <div className="flex items-center gap-3">
+            <HeaderProductSearch />
+
             <Link href="/cart" className="relative">
               <Button
-                variant="ghost"
-                size="icon"
-                className="relative bg-secondary/50"
+                variant={cartCount > 0 ? 'default' : 'outline'}
+                size="sm"
+                className={cartCount > 0 ? 'commerce-cta h-10 px-3 sm:px-4' : 'h-10 px-3 sm:px-4'}
                 aria-label={`Ver carrito${cartCount > 0 ? ` (${cartCount} productos)` : ''}`}
               >
                 <ShoppingCart className="h-5 w-5" />
+                <span className="hidden sm:inline">Carrito</span>
+                {cartCount > 0 && <span className="hidden font-black sm:inline">S/ {cartTotal.toFixed(2)}</span>}
                 {cartCount > 0 && (
-                  <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground shadow">
+                  <span className="ml-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-xs font-black text-primary">
                     {cartCount}
                   </span>
                 )}
@@ -74,7 +87,7 @@ export function Header() {
             ) : !user ? (
               <div className="hidden gap-2 sm:flex">
                 <Button asChild variant="ghost" size="sm">
-                  <Link href="/login">Inicia sesión</Link>
+                  <Link href="/login">Inicia sesion</Link>
                 </Button>
                 <Button asChild size="sm">
                   <Link href="/sign-up">Registrate</Link>
@@ -85,8 +98,8 @@ export function Header() {
                 variant="ghost"
                 size="icon"
                 onClick={handleLogout}
-                aria-label="Cerrar sesión"
-                title="Cerrar sesión"
+                aria-label="Cerrar sesion"
+                title="Cerrar sesion"
               >
                 <LogOut className="h-5 w-5" />
               </Button>
@@ -97,7 +110,7 @@ export function Header() {
               size="icon"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="md:hidden"
-              aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+              aria-label={mobileMenuOpen ? 'Cerrar menu' : 'Abrir menu'}
               aria-expanded={mobileMenuOpen}
             >
               <Menu className="h-5 w-5" />
@@ -107,13 +120,13 @@ export function Header() {
 
         {mobileMenuOpen && (
           <div className="space-y-3 border-t py-4 md:hidden">
-            <Link href="/shop" className="block py-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
-              Catalogo
+            <Link href="/menu" className="block py-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
+              Menu
             </Link>
             {user && (
               <>
                 <Link href="/orders" className="block py-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
-                  Mis Pedidos
+                  Mis pedidos
                 </Link>
                 <Link href="/profile" className="block py-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
                   Perfil
@@ -123,7 +136,7 @@ export function Header() {
             {!loading && !user && (
               <div className="flex flex-col gap-2 pt-2">
                 <Button asChild variant="outline" className="w-full">
-                  <Link href="/login">Inicia sesión</Link>
+                  <Link href="/login">Inicia sesion</Link>
                 </Button>
                 <Button asChild className="w-full">
                   <Link href="/sign-up">Registrate</Link>

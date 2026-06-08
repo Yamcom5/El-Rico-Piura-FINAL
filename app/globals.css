@@ -4,27 +4,27 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: oklch(0.985 0.018 218);
-  --foreground: oklch(0.2 0.055 242);
-  --card: oklch(0.998 0.008 210);
-  --card-foreground: oklch(0.2 0.055 242);
-  --popover: oklch(0.998 0.008 210);
-  --popover-foreground: oklch(0.2 0.055 242);
-  --primary: oklch(0.47 0.13 233);
+  --background: #fff8ed;
+  --foreground: #25130f;
+  --card: #fffdf8;
+  --card-foreground: #25130f;
+  --popover: #fffdf8;
+  --popover-foreground: #25130f;
+  --primary: #d91e18;
   --primary-foreground: oklch(0.99 0.001 0);
-  --secondary: oklch(0.9 0.065 205);
-  --secondary-foreground: oklch(0.23 0.075 235);
-  --muted: oklch(0.94 0.028 210);
-  --muted-foreground: oklch(0.48 0.04 230);
-  --accent: oklch(0.74 0.105 190);
-  --accent-foreground: oklch(0.18 0.055 235);
+  --secondary: #ffe35c;
+  --secondary-foreground: #2b170f;
+  --muted: #f7ead8;
+  --muted-foreground: #735445;
+  --accent: #117243;
+  --accent-foreground: #ffffff;
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.99 0.001 0);
-  --border: oklch(0.88 0.035 205);
-  --input: oklch(0.96 0.026 210);
-  --ring: oklch(0.58 0.14 220);
-  --chart-1: oklch(0.47 0.13 233);
-  --chart-2: oklch(0.74 0.105 190);
+  --border: #ead2bb;
+  --input: #fff7eb;
+  --ring: #d91e18;
+  --chart-1: #d91e18;
+  --chart-2: #117243;
   --chart-3: oklch(0.68 0.12 160);
   --chart-4: oklch(0.78 0.12 88);
   --chart-5: oklch(0.58 0.09 250);
@@ -121,10 +121,7 @@
   }
   body {
     @apply bg-background text-foreground;
-    background:
-      radial-gradient(circle at top left, color-mix(in oklch, var(--accent) 20%, transparent), transparent 34rem),
-      radial-gradient(circle at 90% 10%, color-mix(in oklch, var(--primary) 13%, transparent), transparent 28rem),
-      linear-gradient(180deg, oklch(0.995 0.014 210), var(--background));
+    background: linear-gradient(180deg, #fffaf0 0%, #fff8ed 52%, #fff3e3 100%);
     text-rendering: optimizeLegibility;
   }
 
@@ -136,7 +133,9 @@
 @layer components {
   .brand-mark {
     @apply flex h-10 w-10 items-center justify-center rounded-full text-sm font-black text-primary-foreground shadow-md;
-    background: linear-gradient(135deg, oklch(0.45 0.13 235), oklch(0.76 0.11 190));
+    background:
+      radial-gradient(circle at 32% 24%, oklch(0.84 0.15 86), transparent 34%),
+      linear-gradient(135deg, oklch(0.56 0.22 30), oklch(0.42 0.12 24));
   }
 
   .page-shell {
@@ -148,19 +147,40 @@
   }
 
   .soft-panel {
-    @apply rounded-xl border bg-card/80 shadow-sm backdrop-blur;
+    @apply rounded-xl border bg-card/90 shadow-sm backdrop-blur;
   }
 
   .warm-band {
     background:
-      linear-gradient(135deg, oklch(0.42 0.12 232 / 0.96), oklch(0.22 0.06 245 / 0.98)),
-      radial-gradient(circle at 18% 18%, oklch(0.78 0.12 190 / 0.28), transparent 18rem);
+      linear-gradient(135deg, #d91e18 0%, #8f1611 58%, #117243 100%);
   }
 
   .menu-texture {
     background-image:
-      linear-gradient(135deg, oklch(0.995 0.018 210 / 0.94), oklch(0.955 0.04 198 / 0.9)),
-      radial-gradient(circle at 18% 18%, oklch(0.78 0.11 190 / 0.2), transparent 16rem),
-      radial-gradient(circle at 82% 22%, oklch(0.48 0.12 235 / 0.13), transparent 16rem);
+      linear-gradient(135deg, oklch(0.995 0.018 82 / 0.96), oklch(0.955 0.045 84 / 0.92)),
+      radial-gradient(circle at 18% 18%, oklch(0.83 0.14 86 / 0.2), transparent 16rem),
+      radial-gradient(circle at 82% 22%, oklch(0.64 0.18 145 / 0.13), transparent 16rem);
+  }
+
+  .commerce-cta {
+    @apply rounded-xl bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/90 hover:shadow-xl hover:shadow-primary/25;
+  }
+
+  .menu-card {
+    @apply rounded-xl border bg-card shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-2xl hover:shadow-primary/12;
+  }
+
+  .order-strip {
+    @apply border-b bg-[#117243] text-white;
+  }
+
+  .promo-surface {
+    background:
+      radial-gradient(circle at 78% 20%, rgba(255, 227, 92, 0.32), transparent 18rem),
+      linear-gradient(120deg, #d91e18 0%, #a51612 54%, #117243 100%);
+  }
+
+  .category-pill {
+    @apply rounded-xl border bg-card px-4 py-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-lg hover:shadow-primary/10;
   }
 }

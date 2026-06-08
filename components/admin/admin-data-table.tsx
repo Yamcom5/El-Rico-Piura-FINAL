@@ -31,14 +31,14 @@ export function AdminDataTable<T>({
   emptyState,
 }: AdminDataTableProps<T>) {
   return (
-    <>
+    <div className="overflow-hidden rounded-xl border bg-background/70">
       <Table>
         <TableHeader>
-          <TableRow>
+          <TableRow className="bg-muted/50 hover:bg-muted/50">
             {columns.map((column) => (
               <TableHead
                 key={column.key}
-                className={`${column.align === 'right' ? 'text-right' : ''} ${
+                className={`h-11 text-xs font-bold uppercase tracking-normal text-muted-foreground ${column.align === 'right' ? 'text-right' : ''} ${
                   column.className || ''
                 }`}
               >
@@ -49,11 +49,11 @@ export function AdminDataTable<T>({
         </TableHeader>
         <TableBody>
           {data.map((item) => (
-            <TableRow key={getRowKey(item)}>
+            <TableRow key={getRowKey(item)} className="transition-colors hover:bg-muted/30">
               {columns.map((column) => (
                 <TableCell
                   key={column.key}
-                  className={`${column.align === 'right' ? 'text-right' : ''} ${
+                  className={`py-3 ${column.align === 'right' ? 'text-right' : ''} ${
                     column.className || ''
                   }`}
                 >
@@ -65,6 +65,6 @@ export function AdminDataTable<T>({
         </TableBody>
       </Table>
       {data.length === 0 && emptyState}
-    </>
+    </div>
   )
 }

@@ -277,8 +277,8 @@ export default function ExtrasPage() {
 
       {!showForm && (
         <div className="grid gap-4 md:grid-cols-3">
-          <Card>
-            <CardContent className="flex items-center gap-3 p-4">
+          <Card className="section-card">
+            <CardContent className="flex items-center gap-3 p-5">
               <div className="rounded-lg bg-primary/10 p-2 text-primary">
                 <PackagePlus className="h-5 w-5" />
               </div>
@@ -288,8 +288,8 @@ export default function ExtrasPage() {
               </div>
             </CardContent>
           </Card>
-          <Card>
-            <CardContent className="flex items-center gap-3 p-4">
+          <Card className="section-card">
+            <CardContent className="flex items-center gap-3 p-5">
               <div className="rounded-lg bg-green-100 p-2 text-green-700">
                 <PackagePlus className="h-5 w-5" />
               </div>
@@ -299,8 +299,8 @@ export default function ExtrasPage() {
               </div>
             </CardContent>
           </Card>
-          <Card>
-            <CardContent className="flex items-center gap-3 p-4">
+          <Card className="section-card">
+            <CardContent className="flex items-center gap-3 p-5">
               <div className="rounded-lg bg-amber-100 p-2 text-amber-700">
                 <PackagePlus className="h-5 w-5" />
               </div>
@@ -314,7 +314,7 @@ export default function ExtrasPage() {
       )}
 
       {showForm && (
-        <Card className="overflow-hidden">
+        <Card className="section-card overflow-hidden">
           <CardHeader className="border-b bg-muted/40">
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -372,7 +372,7 @@ export default function ExtrasPage() {
                   Se muestra como miniatura en el selector de extras del cliente.
                 </p>
               </div>
-              <div className="flex items-center gap-3 rounded-xl border bg-muted/25 p-3">
+              <div className="flex items-center gap-3 rounded-xl border bg-muted/20 p-3 shadow-xs">
                 <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-background">
                   {formData.image_url ? (
                     <img src={formData.image_url} alt="" className="h-full w-full object-cover" />
@@ -401,7 +401,7 @@ export default function ExtrasPage() {
             </div>
 
             <section className="grid gap-4 lg:grid-cols-2">
-              <div className="rounded-xl border bg-muted/20 p-4">
+              <div className="rounded-xl border bg-muted/20 p-4 shadow-xs">
                 <div className="mb-3 flex items-start justify-between gap-3">
                   <div>
                     <h3 className="font-semibold text-foreground">Asignar por categoría</h3>
@@ -413,7 +413,7 @@ export default function ExtrasPage() {
                 </div>
                 <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
                   {categories.map((category) => (
-                    <label key={category.id} className="grid grid-cols-[1fr_84px] items-center gap-3 rounded-lg border bg-background px-3 py-2 text-sm">
+                    <label key={category.id} className="grid grid-cols-[1fr_84px] items-center gap-3 rounded-xl border bg-background/80 px-3 py-2 text-sm shadow-xs transition hover:border-primary/30">
                       <span className="flex items-center gap-2 font-medium">
                         <input
                           type="checkbox"
@@ -440,7 +440,7 @@ export default function ExtrasPage() {
                 </div>
               </div>
 
-              <div className="rounded-xl border bg-muted/20 p-4">
+              <div className="rounded-xl border bg-muted/20 p-4 shadow-xs">
                 <div className="mb-3">
                   <h3 className="font-semibold text-foreground">Asignar por producto</h3>
                   <p className="text-xs text-muted-foreground">
@@ -456,7 +456,7 @@ export default function ExtrasPage() {
                       <div key={category.id} className="space-y-2">
                         <p className="text-xs font-bold uppercase text-muted-foreground">{category.name}</p>
                         {categoryProducts.map((product) => (
-                          <label key={product.id} className="grid grid-cols-[1fr_84px] items-center gap-3 rounded-lg border bg-background px-3 py-2 text-sm">
+                          <label key={product.id} className="grid grid-cols-[1fr_84px] items-center gap-3 rounded-xl border bg-background/80 px-3 py-2 text-sm shadow-xs transition hover:border-primary/30">
                             <span className="flex items-center gap-2 font-medium">
                               <input
                                 type="checkbox"
@@ -502,17 +502,17 @@ export default function ExtrasPage() {
       )}
 
       {!showForm && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Extras ({extras.length})</CardTitle>
+        <Card className="section-card overflow-hidden">
+          <CardHeader className="border-b bg-muted/30">
+            <CardTitle className="text-lg">Extras ({extras.length})</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-4">
             {extras.length === 0 ? (
               <AdminEmptyState title="No hay extras registrados" />
             ) : (
               <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                 {extras.map((extra) => (
-                  <div key={extra.id} className="rounded-xl border bg-background p-3">
+                  <div key={extra.id} className="rounded-xl border bg-background/80 p-3 shadow-xs transition hover:border-primary/30 hover:shadow-sm">
                     <div className="flex items-start gap-4">
                       <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted">
                         {extra.image_url ? (

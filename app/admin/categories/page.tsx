@@ -197,20 +197,20 @@ export default function CategoriesPage() {
 
       {!showForm && (
         <div className="grid gap-4 sm:grid-cols-3">
-          <Card>
-            <CardContent className="p-4">
+          <Card className="section-card">
+            <CardContent className="p-5">
               <p className="text-sm text-muted-foreground">Registradas</p>
               <p className="mt-1 text-2xl font-bold">{categories.length}</p>
             </CardContent>
           </Card>
-          <Card>
-            <CardContent className="p-4">
+          <Card className="section-card">
+            <CardContent className="p-5">
               <p className="text-sm text-muted-foreground">Activas</p>
               <p className="mt-1 text-2xl font-bold text-green-700">{activeCount}</p>
             </CardContent>
           </Card>
-          <Card>
-            <CardContent className="p-4">
+          <Card className="section-card">
+            <CardContent className="p-5">
               <p className="text-sm text-muted-foreground">Inactivas</p>
               <p className="mt-1 text-2xl font-bold text-red-700">{categories.length - activeCount}</p>
             </CardContent>
@@ -221,7 +221,7 @@ export default function CategoriesPage() {
       <AdminStatusMessage error={formError} message={formMessage} />
 
       {showForm && (
-        <Card>
+        <Card className="section-card overflow-hidden">
           <CardHeader className="border-b bg-muted/40">
             <CardTitle>{editing ? 'Editar categoría' : 'Nueva categoría'}</CardTitle>
           </CardHeader>
@@ -268,15 +268,15 @@ export default function CategoriesPage() {
       )}
 
       {!showForm && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Categorías ({categories.length})</CardTitle>
+        <Card className="section-card overflow-hidden">
+          <CardHeader className="border-b bg-muted/30">
+            <CardTitle className="text-lg">Categorías ({categories.length})</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-4">
             {categories.length > 0 ? (
               <div className="grid gap-3 lg:grid-cols-2">
                 {categories.map((category) => (
-                  <div key={category.id} className="rounded-xl border bg-background p-4">
+                  <div key={category.id} className="rounded-xl border bg-background/80 p-4 shadow-xs transition hover:border-primary/30 hover:shadow-sm">
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">

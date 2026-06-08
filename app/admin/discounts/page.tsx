@@ -258,26 +258,26 @@ export default function DiscountsPage() {
 
       {!showForm && (
         <div className="grid gap-4 md:grid-cols-4">
-          <Card>
-            <CardContent className="p-4">
+          <Card className="section-card">
+            <CardContent className="p-5">
               <p className="text-sm text-muted-foreground">Descuentos registrados</p>
               <p className="mt-1 text-2xl font-bold">{discounts.length}</p>
             </CardContent>
           </Card>
-          <Card>
-            <CardContent className="p-4">
+          <Card className="section-card">
+            <CardContent className="p-5">
               <p className="text-sm text-muted-foreground">Activos</p>
               <p className="mt-1 text-2xl font-bold text-green-700">{activeDiscounts}</p>
             </CardContent>
           </Card>
-          <Card>
-            <CardContent className="p-4">
+          <Card className="section-card">
+            <CardContent className="p-5">
               <p className="text-sm text-muted-foreground">Programados</p>
               <p className="mt-1 text-2xl font-bold text-amber-700">{scheduledDiscounts}</p>
             </CardContent>
           </Card>
-          <Card>
-            <CardContent className="p-4">
+          <Card className="section-card">
+            <CardContent className="p-5">
               <p className="text-sm text-muted-foreground">Vencidos</p>
               <p className="mt-1 text-2xl font-bold text-red-700">{expiredDiscounts}</p>
             </CardContent>
@@ -286,7 +286,7 @@ export default function DiscountsPage() {
       )}
 
       {showForm && (
-        <Card className="overflow-hidden">
+        <Card className="section-card overflow-hidden">
           <CardHeader className="border-b bg-muted/40">
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -336,7 +336,7 @@ export default function DiscountsPage() {
                 </label>
                 <select
                   id="discount-type"
-                  className="h-10 w-full rounded-lg border bg-background px-3 py-2 text-sm"
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none transition focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                   value={formData.type}
                   onChange={(event) =>
                     setFormData({
@@ -355,7 +355,7 @@ export default function DiscountsPage() {
                 </label>
                 <select
                   id="discount-target-type"
-                  className="h-10 w-full rounded-lg border bg-background px-3 py-2 text-sm"
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none transition focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                   value={formData.target_type}
                   onChange={(event) => {
                     const value = event.target.value
@@ -381,7 +381,7 @@ export default function DiscountsPage() {
                 {formData.target_type === 'category' ? (
                   <select
                     id="discount-target"
-                    className="h-10 w-full rounded-lg border bg-background px-3 py-2 text-sm"
+                    className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none transition focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     value={formData.category_id}
                     onChange={(event) => setFormData({ ...formData, category_id: event.target.value })}
                   >
@@ -392,7 +392,7 @@ export default function DiscountsPage() {
                 ) : (
                   <select
                     id="discount-target"
-                    className="h-10 w-full rounded-lg border bg-background px-3 py-2 text-sm"
+                    className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none transition focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     value={formData.product_id}
                     onChange={(event) => setFormData({ ...formData, product_id: event.target.value })}
                   >
@@ -404,7 +404,7 @@ export default function DiscountsPage() {
               </section>
             )}
 
-            <section className="rounded-xl border bg-muted/25 p-4">
+            <section className="rounded-xl border bg-muted/20 p-4 shadow-xs">
               <div className="mb-3 flex items-center gap-2">
                 <CalendarDays className="h-4 w-4 text-primary" />
                 <h3 className="text-sm font-semibold text-foreground">Vigencia del descuento</h3>
@@ -448,7 +448,7 @@ export default function DiscountsPage() {
               />
             </div>
 
-            <section className="rounded-xl border bg-background p-4">
+            <section className="rounded-xl border bg-background/80 p-4 shadow-xs">
               <p className="text-xs font-semibold uppercase text-muted-foreground">Resumen de aplicación</p>
               <div className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
                 <div>
@@ -491,11 +491,11 @@ export default function DiscountsPage() {
       )}
 
       {!showForm && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Descuentos ({discounts.length})</CardTitle>
+        <Card className="section-card overflow-hidden">
+          <CardHeader className="border-b bg-muted/30">
+            <CardTitle className="text-lg">Descuentos ({discounts.length})</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-4">
             {discounts.length === 0 ? (
               <AdminEmptyState title="No hay descuentos registrados" />
             ) : (
@@ -504,7 +504,7 @@ export default function DiscountsPage() {
                   const state = getDiscountState(discount)
 
                   return (
-                  <div key={discount.id} className="rounded-xl border bg-background p-4">
+                  <div key={discount.id} className="rounded-xl border bg-background/80 p-4 shadow-xs transition hover:border-primary/30 hover:shadow-sm">
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">

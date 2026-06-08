@@ -93,6 +93,7 @@ export function ProductCard({
         originalPrice={original_price}
         discount={discount}
         imageUrl={image_url}
+        extrasCount={extras.length}
         added={added}
         onCustomize={() => setOpen(true)}
       />

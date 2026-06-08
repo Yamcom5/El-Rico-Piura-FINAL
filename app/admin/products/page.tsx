@@ -295,11 +295,11 @@ export default function ProductsPage() {
       />
 
       {showForm && (
-        <Card>
-          <CardHeader>
+        <Card className="section-card overflow-hidden">
+          <CardHeader className="border-b bg-muted/40">
             <CardTitle>{editing ? 'Editar Producto' : 'Nuevo Producto'}</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-5 p-5">
             <AdminStatusMessage error={formError} />
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -337,7 +337,7 @@ export default function ProductsPage() {
                   onChange={(event) =>
                     setFormData({ ...formData, category_id: event.target.value })
                   }
-                  className="w-full rounded-lg border bg-background px-3 py-2 text-foreground"
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs outline-none transition focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 >
                   <option value="">Selecciona una categoría</option>
                   {categories.map((category) => (
@@ -347,8 +347,8 @@ export default function ProductsPage() {
                   ))}
                 </select>
               </div>
-              <div className="flex items-end space-y-2">
-                <label htmlFor="product-is-available" className="flex cursor-pointer items-center gap-2">
+            <div className="flex items-end space-y-2">
+                <label htmlFor="product-is-available" className="flex min-h-10 cursor-pointer items-center gap-2 rounded-md border bg-background px-3 py-2 text-sm">
                   <input
                     id="product-is-available"
                     type="checkbox"
@@ -394,7 +394,7 @@ export default function ProductsPage() {
               />
             </div>
 
-            <div className="rounded-xl border bg-muted/30 p-4">
+            <div className="rounded-xl border bg-muted/20 p-4 shadow-xs">
               <h3 className="mb-3 text-sm font-semibold text-foreground">Extras disponibles</h3>
               {extras.length === 0 ? (
                 <p className="text-sm text-muted-foreground">Primero registra extras en el modulo Extras.</p>
@@ -406,7 +406,7 @@ export default function ProductsPage() {
                     return (
                       <div
                         key={extra.id}
-                        className="rounded-lg border bg-background px-3 py-3 text-sm"
+                        className="rounded-xl border bg-background/80 px-3 py-3 text-sm shadow-xs transition hover:border-primary/30"
                       >
                         <label className="flex items-center justify-between gap-3">
                           <span>
@@ -502,13 +502,13 @@ export default function ProductsPage() {
             </select>
           </AdminFilters>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>
+          <Card className="section-card overflow-hidden">
+            <CardHeader className="border-b bg-muted/30">
+              <CardTitle className="text-lg">
                 Lista de Productos ({filteredProducts.length} de {products.length})
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-4">
               {(formError || formMessage) && (
                 <AdminStatusMessage error={formError} message={formMessage} className="mb-4" />
               )}

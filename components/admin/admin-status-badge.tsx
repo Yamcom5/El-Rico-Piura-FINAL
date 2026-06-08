@@ -14,8 +14,10 @@ export function AdminStatusBadge({
   return (
     <span
       className={cn(
-        'inline-block rounded px-2 py-1 text-xs font-medium',
-        active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800',
+        'inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-bold',
+        active
+          ? 'border-green-200 bg-green-50 text-green-800'
+          : 'border-red-200 bg-red-50 text-red-800',
       )}
     >
       {active ? activeLabel : inactiveLabel}

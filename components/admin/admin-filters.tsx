@@ -9,11 +9,11 @@ interface AdminFiltersProps {
 
 export function AdminFilters({ children, columns, title = 'Filtros' }: AdminFiltersProps) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
+    <Card className="section-card overflow-hidden">
+      <CardHeader className="border-b bg-muted/30 py-4">
+        <CardTitle className="text-base font-bold">{title}</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-4">
         <div className={`grid gap-3 ${columns || 'lg:grid-cols-[1fr_180px]'}`}>
           {children}
         </div>

@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/dialog'
 import { PRODUCT_FLAVORS } from '@/lib/product-options'
 import type { ProductExtraOption } from '@/lib/products'
-import { Minus, Plus, ShoppingBag } from 'lucide-react'
+import { CheckCircle2, Minus, Plus, ShoppingBag } from 'lucide-react'
 
 type SelectedExtra = ProductExtraOption & { quantity: number }
 
@@ -52,44 +52,48 @@ export function ProductCustomizerDialog({
 }: ProductCustomizerDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="grid h-[calc(100dvh-2rem)] max-h-[860px] grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden p-0 sm:max-w-2xl">
-        <DialogHeader className="relative min-h-36 shrink-0 justify-end overflow-hidden bg-zinc-950 px-5 pb-5 pt-12 text-left text-white sm:min-h-44 sm:px-6 sm:pb-6 sm:pt-14">
+      <DialogContent className="grid h-[calc(100dvh-2rem)] max-h-[900px] grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden p-0 sm:max-w-3xl">
+        <DialogHeader className="relative min-h-40 shrink-0 justify-end overflow-hidden bg-zinc-950 px-5 pb-5 pt-12 text-left text-white sm:min-h-48 sm:px-6 sm:pb-6 sm:pt-14">
           {imageUrl ? (
             <img
               src={imageUrl}
               alt=""
               aria-hidden="true"
-              className="absolute inset-0 h-full w-full object-cover opacity-55"
+              className="absolute inset-0 h-full w-full object-cover opacity-58"
             />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-zinc-900 via-zinc-800 to-zinc-950" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/65 to-zinc-950/10" />
+          <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/68 to-zinc-950/10" />
           <div className="relative z-10 space-y-2">
             {discount > 0 && (
-              <div className="inline-flex rounded-full bg-amber-300 px-3 py-1 text-xs font-black text-zinc-950">
-                -{discount}% por categoría
+              <div className="inline-flex rounded-full bg-yellow-300 px-3 py-1 text-xs font-black text-zinc-950">
+                -{discount}% hoy
               </div>
             )}
             <DialogTitle className="text-2xl font-black leading-tight text-white">{name}</DialogTitle>
             <DialogDescription className="max-w-md text-sm leading-6 text-zinc-100">
-              Personaliza tu plato antes de enviarlo al carrito.
+              Elige sabor, suma extras y confirma el precio final antes de agregar.
             </DialogDescription>
           </div>
         </DialogHeader>
 
-        <div className="min-h-0 space-y-5 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6">
-          <PriceSummary price={price} selectedCount={selectedExtraItems.length} total={total} />
-          <FlavorSelector selectedFlavor={selectedFlavor} onFlavorChange={onFlavorChange} />
-          <ExtrasSelector extras={extras} selectedExtras={selectedExtras} onExtraChange={onExtraChange} />
-          <OrderTotal price={price} extrasTotal={extrasTotal} total={total} />
+        <div className="min-h-0 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6">
+          <div className="grid gap-5 lg:grid-cols-[1fr_230px]">
+            <div className="space-y-5">
+              <PriceSummary price={price} selectedCount={selectedExtraItems.length} total={total} />
+              <FlavorSelector selectedFlavor={selectedFlavor} onFlavorChange={onFlavorChange} />
+              <ExtrasSelector extras={extras} selectedExtras={selectedExtras} onExtraChange={onExtraChange} />
+            </div>
+            <OrderTotal price={price} extrasTotal={extrasTotal} total={total} selectedFlavor={selectedFlavor} selectedCount={selectedExtraItems.length} />
+          </div>
         </div>
 
         <DialogFooter className="grid shrink-0 grid-cols-1 gap-2 border-t bg-background/95 px-5 py-4 shadow-[0_-12px_30px_rgba(0,0,0,0.08)] sm:grid-cols-[auto_1fr] sm:px-6">
           <Button variant="outline" onClick={() => onOpenChange(false)} className="sm:w-32">
             Cancelar
           </Button>
-          <Button onClick={onAddToCart} className="gap-2 sm:justify-center">
+          <Button onClick={onAddToCart} className="commerce-cta h-12 gap-2 text-base sm:justify-center">
             <ShoppingBag className="h-4 w-4" />
             Agregar - S/ {total.toFixed(2)}
           </Button>
@@ -111,19 +115,35 @@ function PriceSummary({
   return (
     <div className="grid gap-3 sm:grid-cols-3">
       <SummaryTile label="Plato" value={`S/ ${price.toFixed(2)}`} />
-      <SummaryTile label="Extras" value={`${selectedCount} seleccionados`} />
+      <SummaryTile label="Extras" value={`${selectedCount} seleccionados`} compact />
       <SummaryTile label="Total" value={`S/ ${total.toFixed(2)}`} emphasized />
     </div>
   )
 }
 
-function SummaryTile({ label, value, emphasized = false }: { label: string; value: string; emphasized?: boolean }) {
+function SummaryTile({
+  label,
+  value,
+  emphasized = false,
+  compact = false,
+}: {
+  label: string
+  value: string
+  emphasized?: boolean
+  compact?: boolean
+}) {
   return (
-    <div className={`rounded-xl border p-3 ${emphasized ? 'bg-primary/10' : 'bg-background'}`}>
+    <div className={`rounded-xl border p-3 ${emphasized ? 'border-primary/20 bg-primary/10' : 'bg-background'}`}>
       <p className={`text-xs font-semibold uppercase ${emphasized ? 'text-primary' : 'text-muted-foreground'}`}>
         {label}
       </p>
-      <p className={`mt-1 text-base font-black ${emphasized ? 'text-primary' : 'text-foreground'}`}>{value}</p>
+      <p
+        className={`mt-1 whitespace-nowrap font-black ${compact ? 'text-sm' : 'text-base'} ${
+          emphasized ? 'text-primary' : 'text-foreground'
+        }`}
+      >
+        {value}
+      </p>
     </div>
   )
 }
@@ -150,7 +170,7 @@ function FlavorSelector({
             className={`rounded-lg border px-3 py-2 text-sm font-semibold transition ${
               selectedFlavor === flavor
                 ? 'border-primary bg-primary text-primary-foreground'
-                : 'border-border bg-background hover:bg-muted'
+                : 'border-border bg-background hover:bg-secondary/50'
             }`}
           >
             {flavor}
@@ -212,7 +232,7 @@ function ExtraOption({
   return (
     <div
       className={`grid grid-cols-[56px_1fr] gap-3 rounded-xl border px-3 py-3 text-sm transition sm:grid-cols-[60px_1fr_auto] sm:items-center ${
-        quantity > 0 ? 'border-primary bg-primary/10 shadow-sm' : 'border-border bg-background hover:border-primary/40 hover:bg-background'
+        quantity > 0 ? 'border-primary bg-primary/10 shadow-sm' : 'border-border bg-background hover:border-primary/40 hover:bg-secondary/20'
       }`}
     >
       <div className="h-14 w-14 overflow-hidden rounded-xl border bg-muted sm:h-16 sm:w-16">
@@ -297,13 +317,26 @@ function OrderTotal({
   price,
   extrasTotal,
   total,
+  selectedFlavor,
+  selectedCount,
 }: {
   price: number
   extrasTotal: number
   total: number
+  selectedFlavor: string
+  selectedCount: number
 }) {
   return (
-    <div className="rounded-xl border bg-background p-4">
+    <div className="sticky top-0 rounded-xl border bg-background p-4 shadow-sm">
+      <div className="mb-4 rounded-xl bg-secondary/50 p-3">
+        <p className="flex items-center gap-2 text-sm font-black text-foreground">
+          <CheckCircle2 className="h-4 w-4 text-primary" />
+          Tu seleccion
+        </p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          {selectedFlavor} · {selectedCount} extras
+        </p>
+      </div>
       <div className="flex justify-between text-sm">
         <span className="text-muted-foreground">Plato</span>
         <span className="font-semibold">S/ {price.toFixed(2)}</span>
