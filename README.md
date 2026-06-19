@@ -38,13 +38,11 @@ SUPABASE_SERVICE_ROLE_KEY=
 
 Never use `NEXT_PUBLIC_` for the service role key.
 
-First, run the development server:
+Install dependencies and run the development server with pnpm:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+corepack enable
+pnpm install
 pnpm dev
 ```
 

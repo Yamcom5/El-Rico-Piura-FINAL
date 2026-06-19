@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/admin-auth'
 import { sendOrderEmailForEvent } from '@/lib/order-emails'
 import { createUserNotification, recordAuditEvent } from '@/lib/order-events'
+import { isValidUuid } from '@/lib/security'
 
 interface RouteContext {
   params: Promise<{ id: string }>
@@ -21,6 +22,10 @@ export async function PUT(request: NextRequest, context: RouteContext) {
   if ('error' in admin) return admin.error
 
   const { id } = await context.params
+  if (!isValidUuid(id)) {
+    return NextResponse.json({ error: 'Pedido invalido.' }, { status: 400 })
+  }
+
   const body = await request.json().catch(() => null)
   const status = typeof body?.status === 'string' ? body.status : ''
 
