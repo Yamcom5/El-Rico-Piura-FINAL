@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/admin-auth'
+import { sendOrderEmailForEvent } from '@/lib/order-emails'
 import { createUserNotification, recordAuditEvent } from '@/lib/order-events'
 
 interface RouteContext {
@@ -65,6 +66,17 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       message: `Tu pedido ahora esta en estado: ${status}.`,
       entityType: 'order',
       entityId: id,
+    })
+
+    await sendOrderEmailForEvent({
+      orderId: id,
+      eventType: `order.status.${status}` as
+        | 'order.status.pending'
+        | 'order.status.confirmed'
+        | 'order.status.preparing'
+        | 'order.status.in_transit'
+        | 'order.status.delivered'
+        | 'order.status.cancelled',
     })
   }
 

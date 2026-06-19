@@ -29,3 +29,19 @@ export function requireSupabaseConfig() {
     publishableKey: config.publishableKey,
   }
 }
+
+export function requireSupabaseServiceRoleConfig() {
+  const url = supabaseUrl
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+
+  if (!url || !serviceRoleKey) {
+    throw new Error(
+      'Missing Supabase service role configuration. Set SUPABASE_SERVICE_ROLE_KEY server-side.',
+    )
+  }
+
+  return {
+    url,
+    serviceRoleKey,
+  }
+}

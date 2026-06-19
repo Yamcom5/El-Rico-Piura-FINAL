@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { sendOrderEmailForEvent } from '@/lib/order-emails'
 import { isValidUuid, sanitizeText } from '@/lib/security'
 import { NextRequest, NextResponse } from 'next/server'
 
@@ -94,6 +95,11 @@ export async function POST(request: NextRequest) {
   if (checkoutError || !orderId) {
     return jsonError(checkoutError?.message ?? 'No se pudo crear el pedido.', 400)
   }
+
+  await sendOrderEmailForEvent({
+    orderId,
+    eventType: 'order.created',
+  })
 
   return NextResponse.json({ orderId })
 }
