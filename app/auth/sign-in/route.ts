@@ -123,7 +123,7 @@ export async function POST(request: NextRequest) {
   const isAdmin = profile?.role === 'administrador'
 
   const response = NextResponse.json({
-    redirectTo: isAdmin ? '/admin' : '/shop',
+    redirectTo: isAdmin ? '/admin' : '/',
   })
 
   cookiesToSet.forEach(({ name, value, options }) => {

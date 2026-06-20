@@ -94,7 +94,7 @@ export function AdminOrdersTable({ orders }: { orders: AdminOrderV2[] }) {
             {visible.map((order) => (
               <Link
                 key={order.id}
-                href={`/v2/admin/orders/${order.id}`}
+                href={`/admin/orders/${order.id}`}
                 className="grid gap-3 p-4 transition hover:bg-[var(--surface-2)] sm:grid-cols-[1fr_170px_120px_auto] sm:items-center"
               >
                 <div className="min-w-0">

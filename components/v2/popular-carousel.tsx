@@ -26,7 +26,7 @@ export function PopularCarousel({ products }: PopularCarouselProps) {
           {products.map((product) => (
             <Link
               key={product.id}
-              href={`/v2/product/${product.id}`}
+              href={`/product/${product.id}`}
               className="min-w-[200px] flex-[0_0_200px] overflow-hidden rounded-[var(--radius-v2)] border border-[var(--border-c)] bg-white sm:flex-[0_0_240px]"
             >
               <div className="relative aspect-square bg-[var(--surface-2)]">

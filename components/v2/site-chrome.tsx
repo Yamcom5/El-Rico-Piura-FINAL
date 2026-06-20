@@ -6,11 +6,11 @@ import type { ReactNode } from 'react'
 import { Header } from '@/components/v2/header'
 import { Footer } from '@/components/v2/footer'
 
-/** /v2/admin has its own shell (sidebar, topbar) — skip the customer header/footer there. */
+/** /admin has its own shell (sidebar, topbar) — skip the customer header/footer there. */
 export function SiteChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
-  const isAdmin = pathname?.startsWith('/v2/admin')
+  const isAdmin = pathname?.startsWith('/admin')
 
   // Next.js's client Router Cache doesn't revalidate on native back/forward (popstate) —
   // a route gated by a server-side redirect() can replay a stale cached RSC payload and

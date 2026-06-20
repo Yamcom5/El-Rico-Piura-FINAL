@@ -22,15 +22,15 @@ import { cn } from '@/lib/utils'
 import { createClient } from '@/lib/supabase/client'
 
 const ADMIN_LINKS = [
-  { href: '/v2/admin', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/v2/admin/products', label: 'Productos', icon: Package },
-  { href: '/v2/admin/categories', label: 'Categorías', icon: Tag },
-  { href: '/v2/admin/extras', label: 'Extras', icon: ListPlus },
-  { href: '/v2/admin/discounts', label: 'Descuentos', icon: Percent },
-  { href: '/v2/admin/pickup-locations', label: 'Locales', icon: Store },
-  { href: '/v2/admin/orders', label: 'Órdenes', icon: ShoppingCart },
-  { href: '/v2/admin/customers', label: 'Clientes', icon: Users },
-  { href: '/v2/admin/reports', label: 'Reportes', icon: BarChart3 },
+  { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/admin/products', label: 'Productos', icon: Package },
+  { href: '/admin/categories', label: 'Categorías', icon: Tag },
+  { href: '/admin/extras', label: 'Extras', icon: ListPlus },
+  { href: '/admin/discounts', label: 'Descuentos', icon: Percent },
+  { href: '/admin/pickup-locations', label: 'Locales', icon: Store },
+  { href: '/admin/orders', label: 'Órdenes', icon: ShoppingCart },
+  { href: '/admin/customers', label: 'Clientes', icon: Users },
+  { href: '/admin/reports', label: 'Reportes', icon: BarChart3 },
 ]
 
 export function AdminShellV2({ children, userEmail }: { children: ReactNode; userEmail: string }) {
@@ -39,7 +39,7 @@ export function AdminShellV2({ children, userEmail }: { children: ReactNode; use
 
   const handleLogout = async () => {
     await createClient().auth.signOut()
-    window.location.href = '/v2/login'
+    window.location.href = '/login'
   }
 
   return (
@@ -61,7 +61,7 @@ export function AdminShellV2({ children, userEmail }: { children: ReactNode; use
         <div className="flex h-full flex-col p-5">
           <div className="mb-8 flex items-center justify-between gap-3">
             <Link
-              href="/v2/admin"
+              href="/admin"
               className="font-display flex flex-1 items-center gap-3 rounded-[var(--radius-v2)] bg-white/5 p-3 text-lg font-bold"
             >
               <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-v2)] bg-[var(--brand)] text-sm font-bold">
@@ -84,7 +84,7 @@ export function AdminShellV2({ children, userEmail }: { children: ReactNode; use
 
           <nav className="flex-1 space-y-1">
             {ADMIN_LINKS.map((link) => {
-              const active = pathname === link.href || (link.href !== '/v2/admin' && pathname.startsWith(`${link.href}/`))
+              const active = pathname === link.href || (link.href !== '/admin' && pathname.startsWith(`${link.href}/`))
               const Icon = link.icon
               return (
                 <Link
