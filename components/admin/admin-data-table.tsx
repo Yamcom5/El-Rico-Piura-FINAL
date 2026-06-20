@@ -31,14 +31,14 @@ export function AdminDataTable<T>({
   emptyState,
 }: AdminDataTableProps<T>) {
   return (
-    <div className="overflow-hidden rounded-xl border bg-background/70">
+    <div className="overflow-hidden rounded-2xl border bg-background">
       <Table>
         <TableHeader>
-          <TableRow className="bg-muted/50 hover:bg-muted/50">
+          <TableRow className="bg-muted/40 hover:bg-muted/40">
             {columns.map((column) => (
               <TableHead
                 key={column.key}
-                className={`h-11 text-xs font-bold uppercase tracking-normal text-muted-foreground ${column.align === 'right' ? 'text-right' : ''} ${
+                className={`h-12 text-xs font-black uppercase tracking-[0.12em] text-muted-foreground ${column.align === 'right' ? 'text-right' : ''} ${
                   column.className || ''
                 }`}
               >
@@ -49,11 +49,11 @@ export function AdminDataTable<T>({
         </TableHeader>
         <TableBody>
           {data.map((item) => (
-            <TableRow key={getRowKey(item)} className="transition-colors hover:bg-muted/30">
+            <TableRow key={getRowKey(item)} className="transition-colors hover:bg-muted/25">
               {columns.map((column) => (
                 <TableCell
                   key={column.key}
-                  className={`py-3 ${column.align === 'right' ? 'text-right' : ''} ${
+                  className={`py-4 text-sm font-medium ${column.align === 'right' ? 'text-right' : ''} ${
                     column.className || ''
                   }`}
                 >

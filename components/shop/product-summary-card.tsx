@@ -30,40 +30,46 @@ export function ProductSummaryCard({
   onCustomize,
 }: ProductSummaryCardProps) {
   return (
-    <article className="menu-card group flex min-h-[430px] flex-col overflow-hidden bg-card">
-      <div className="relative aspect-[4/3] overflow-hidden bg-zinc-950">
+    <article className="group flex min-h-[430px] flex-col overflow-hidden rounded-[1.75rem] border border-[#b7ddd7]/65 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#75cfc4] hover:shadow-2xl hover:shadow-[#0f6f68]/20">
+      <div className="relative aspect-[1.08/1] overflow-hidden bg-[#0b3e3b]">
         {imageUrl ? (
           <img
             src={imageUrl}
             alt={name}
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
           />
         ) : (
-          <div className="h-full w-full bg-gradient-to-br from-zinc-900 via-zinc-800 to-zinc-950" />
+          <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_35%_20%,rgba(127,215,204,0.35),transparent_16rem),linear-gradient(135deg,#0b3e3b,#092f2d)] text-sm font-black text-white">
+            El Rico Piura
+          </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/42 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#061c1b]/72 via-[#061c1b]/10 to-transparent" />
         <div className="absolute left-3 top-3 flex flex-wrap gap-2">
+          <span className="rounded-full bg-white/95 px-3 py-1 text-xs font-black text-[#0f6f68] shadow-lg shadow-black/10">
+            Fresco
+          </span>
           {discount > 0 && (
-            <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-black text-secondary-foreground shadow">
+            <span className="rounded-full bg-primary px-3 py-1 text-xs font-black text-white shadow-lg shadow-black/15">
               -{discount}%
             </span>
           )}
-          <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-black text-foreground shadow">
-            <Sparkles className="h-3.5 w-3.5 text-primary" />
-            Fresco
-          </span>
         </div>
-        <div className="absolute bottom-3 left-3 rounded-xl bg-white/95 px-3 py-2 text-foreground shadow-lg backdrop-blur">
-          <p className="text-xs font-black uppercase tracking-[0.14em] text-primary">Personalizable</p>
-          <p className="text-sm font-black">{extrasCount > 0 ? `${extrasCount} extras` : 'Sabor a elegir'}</p>
+        <div className="absolute bottom-3 left-3 right-3 rounded-2xl bg-white/[0.94] px-3 py-2 text-foreground shadow-xl shadow-black/10 backdrop-blur">
+          <p className="line-clamp-1 text-xs font-black uppercase tracking-[0.16em] text-[#0f6f68]">Listo para pedir</p>
+          <p className="line-clamp-1 text-sm font-black">
+            {extrasCount > 0 ? `${extrasCount} extras disponibles` : 'Sabor a elegir'}
+          </p>
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col p-5">
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
         <div className="min-w-0">
-          <h3 className="line-clamp-2 text-2xl font-black leading-tight text-foreground">{name}</h3>
+          <p className="mb-2 text-[11px] font-black uppercase tracking-[0.2em] text-[#0f6f68]">
+            Sabor marino
+          </p>
+          <h3 className="line-clamp-2 min-h-[3.2rem] text-xl font-black leading-tight text-foreground">{name}</h3>
           {description && (
-            <p className="mt-3 line-clamp-3 min-h-[4.5rem] text-base leading-6 text-muted-foreground">
+            <p className="mt-3 line-clamp-2 min-h-12 text-sm font-semibold leading-6 text-muted-foreground">
               {description}
             </p>
           )}
@@ -76,7 +82,7 @@ export function ProductSummaryCard({
               <div className="mt-1 flex flex-wrap items-baseline gap-2">
                 <span className="text-3xl font-black leading-none text-primary">S/ {price.toFixed(2)}</span>
                 {discount > 0 && originalPrice && (
-                  <span className="text-sm text-muted-foreground line-through">S/ {originalPrice.toFixed(2)}</span>
+                  <span className="text-sm font-bold text-muted-foreground line-through">S/ {originalPrice.toFixed(2)}</span>
                 )}
               </div>
             </div>
@@ -85,7 +91,7 @@ export function ProductSummaryCard({
               type="button"
               size="icon"
               variant="outline"
-              className="h-12 w-12 rounded-xl"
+              className="h-12 w-12 rounded-2xl border-[#b7ddd7] bg-[#eef9f6] text-[#0f6f68] hover:bg-[#0f6f68] hover:text-white"
               aria-label={`Ver detalle de ${name}`}
               title={`Ver detalle de ${name}`}
             >
@@ -98,13 +104,13 @@ export function ProductSummaryCard({
           <Button
             type="button"
             onClick={onCustomize}
-            className="commerce-cta h-12 w-full text-base"
+            className="h-[3.25rem] w-full rounded-2xl bg-primary text-base font-black text-white shadow-xl shadow-primary/25 hover:bg-[#b91814]"
             aria-label={`Personalizar ${name}`}
           >
-            {added ? <Check className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
-            {added ? 'Agregado' : 'Agregar al pedido'}
+            {added ? <Check className="h-5 w-5" /> : extrasCount > 0 ? <Sparkles className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
+            {added ? 'Agregado' : 'Personalizar y pedir'}
           </Button>
-            </div>
+        </div>
       </div>
     </article>
   )

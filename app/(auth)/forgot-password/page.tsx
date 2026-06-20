@@ -6,10 +6,10 @@ import Link from 'next/link'
 import { AuthCaptcha, isCaptchaEnabled } from '@/components/auth/auth-captcha'
 import { ClientAlert } from '@/components/shop/client-feedback'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { createClient } from '@/lib/supabase/client'
-import { Loader2 } from 'lucide-react'
+import { ArrowLeft, KeyRound, Loader2, Mail, ShieldCheck } from 'lucide-react'
 
 export default function ForgotPasswordPage() {
   const [resetMode, setResetMode] = useState(false)
@@ -67,7 +67,7 @@ export default function ForgotPasswordPage() {
     setMessage('')
 
     if (!email.trim()) {
-      setError('Ingresa tu correo electrónico.')
+      setError('Ingresa tu correo electronico.')
       return
     }
 
@@ -93,7 +93,7 @@ export default function ForgotPasswordPage() {
         return
       }
 
-      setMessage('Te enviamos un enlace para restablecer tu contraseña.')
+      setMessage('Te enviamos un enlace para restablecer tu contrasena.')
     } catch (error) {
       console.error('Error requesting password reset:', error)
       setError('No se pudo enviar el enlace. Intenta nuevamente.')
@@ -109,12 +109,12 @@ export default function ForgotPasswordPage() {
     setMessage('')
 
     if (password.length < 8) {
-      setError('La contraseña debe tener al menos 8 caracteres.')
+      setError('La contrasena debe tener al menos 8 caracteres.')
       return
     }
 
     if (password !== confirmPassword) {
-      setError('Las contraseñas no coinciden.')
+      setError('Las contrasenas no coinciden.')
       return
     }
 
@@ -131,10 +131,10 @@ export default function ForgotPasswordPage() {
 
       setPassword('')
       setConfirmPassword('')
-      setMessage('Tu contraseña fue actualizada correctamente.')
+      setMessage('Tu contrasena fue actualizada correctamente.')
     } catch (error) {
       console.error('Error updating password:', error)
-      setError('No se pudo actualizar la contraseña. Intenta nuevamente.')
+      setError('No se pudo actualizar la contrasena. Intenta nuevamente.')
     } finally {
       setLoading(false)
     }
@@ -143,25 +143,30 @@ export default function ForgotPasswordPage() {
   const isResetReady = resetMode && hasRecoverySession
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background via-background to-accent/5 px-4 py-12">
-      <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          <h1 className="mb-2 text-4xl font-bold text-foreground">El Rico Piura</h1>
-          <p className="text-muted-foreground">
-            {isResetReady ? 'Crea una nueva contraseña' : 'Recupera el acceso a tu cuenta'}
+    <div className="menu-stage flex min-h-screen items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
+      <div className="w-full max-w-lg">
+        <div className="mb-6 text-center">
+          <p className="text-xs font-black uppercase tracking-[0.35em] text-primary">
+            Seguridad
+          </p>
+          <h1 className="mt-3 text-4xl font-black uppercase leading-none text-foreground">
+            {isResetReady ? 'Nueva contrasena' : 'Recuperar acceso'}
+          </h1>
+          <p className="mt-3 text-sm font-semibold text-muted-foreground">
+            {isResetReady
+              ? 'Crea una clave nueva para volver a entrar.'
+              : 'Te enviaremos un enlace seguro a tu correo.'}
           </p>
         </div>
 
-        <Card className="shadow-lg">
-          <CardHeader>
-            <CardTitle>{isResetReady ? 'Nueva contraseña' : 'Olvidé mi contraseña'}</CardTitle>
-            <CardDescription>
-              {isResetReady
-                ? 'Ingresa una contraseña nueva para tu cuenta.'
-                : 'Enviaremos un enlace seguro a tu correo electrónico.'}
-            </CardDescription>
+        <Card className="overflow-hidden rounded-[28px] border-[#ead2bb] bg-white shadow-[0_18px_45px_rgba(49,24,10,0.12)]">
+          <CardHeader className="border-b border-[#ead2bb] bg-[#fffaf2]">
+            <CardTitle className="flex items-center gap-3 text-2xl font-black">
+              {isResetReady ? <KeyRound className="h-6 w-6 text-primary" /> : <Mail className="h-6 w-6 text-primary" />}
+              {isResetReady ? 'Actualiza tu clave' : 'Enlace de recuperacion'}
+            </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-5 sm:p-6">
             {checkingSession ? (
               <div className="flex justify-center py-8">
                 <Loader2 className="h-6 w-6 animate-spin text-primary" />
@@ -173,18 +178,27 @@ export default function ForgotPasswordPage() {
 
                 {resetMode && !hasRecoverySession ? (
                   <div className="mt-4 space-y-4">
-                    <p className="text-sm text-muted-foreground">
-                      El enlace de recuperación no es válido o ya expiró. Solicita uno nuevo.
-                    </p>
-                    <Button asChild className="w-full bg-primary hover:bg-primary/90">
+                    <div className="rounded-2xl border border-[#ead2bb] bg-[#fffaf2] p-4">
+                      <p className="font-black text-foreground">Enlace no valido</p>
+                      <p className="mt-1 text-sm font-semibold text-muted-foreground">
+                        El enlace de recuperacion expiro o ya fue usado. Solicita uno nuevo.
+                      </p>
+                    </div>
+                    <Button asChild className="commerce-cta-green h-12 w-full rounded-xl">
                       <Link href="/forgot-password">Solicitar nuevo enlace</Link>
                     </Button>
                   </div>
                 ) : isResetReady ? (
-                  <form onSubmit={handleUpdatePassword} className="mt-4 space-y-4">
+                  <form onSubmit={handleUpdatePassword} className="mt-4 space-y-5">
+                    <div className="rounded-2xl border border-[#ead2bb] bg-[#fffaf2] p-4">
+                      <ShieldCheck className="mb-2 h-5 w-5 text-primary" />
+                      <p className="text-sm font-semibold text-muted-foreground">
+                        Usa una contrasena de al menos 8 caracteres.
+                      </p>
+                    </div>
                     <div className="space-y-2">
-                      <label htmlFor="forgot-new-password" className="text-sm font-medium text-foreground">
-                        Nueva contraseña
+                      <label htmlFor="forgot-new-password" className="text-sm font-black text-foreground">
+                        Nueva contrasena
                       </label>
                       <Input
                         id="forgot-new-password"
@@ -194,13 +208,13 @@ export default function ForgotPasswordPage() {
                         onChange={(event) => setPassword(event.target.value)}
                         disabled={loading}
                         required
+                        className="h-12 rounded-xl font-semibold"
                       />
-                      <p className="text-xs text-muted-foreground">Mínimo 8 caracteres.</p>
                     </div>
 
                     <div className="space-y-2">
-                      <label htmlFor="forgot-confirm-password" className="text-sm font-medium text-foreground">
-                        Confirmar contraseña
+                      <label htmlFor="forgot-confirm-password" className="text-sm font-black text-foreground">
+                        Confirmar contrasena
                       </label>
                       <Input
                         id="forgot-confirm-password"
@@ -210,39 +224,40 @@ export default function ForgotPasswordPage() {
                         onChange={(event) => setConfirmPassword(event.target.value)}
                         disabled={loading}
                         required
+                        className="h-12 rounded-xl font-semibold"
                       />
                     </div>
 
-                    <Button
-                      type="submit"
-                      disabled={loading}
-                      className="w-full bg-primary hover:bg-primary/90"
-                    >
+                    <Button type="submit" disabled={loading} className="commerce-cta-green h-12 w-full rounded-xl">
                       {loading ? (
                         <>
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                           Actualizando...
                         </>
                       ) : (
-                        'Actualizar contraseña'
+                        'Actualizar contrasena'
                       )}
                     </Button>
                   </form>
                 ) : (
-                  <form onSubmit={handleRequestReset} className="mt-4 space-y-4">
+                  <form onSubmit={handleRequestReset} className="mt-4 space-y-5">
                     <div className="space-y-2">
-                      <label htmlFor="forgot-email" className="text-sm font-medium text-foreground">
-                        Correo electrónico
+                      <label htmlFor="forgot-email" className="text-sm font-black text-foreground">
+                        Correo electronico
                       </label>
-                      <Input
-                        id="forgot-email"
-                        type="email"
-                        placeholder="tu@email.com"
-                        value={email}
-                        onChange={(event) => setEmail(event.target.value)}
-                        disabled={loading}
-                        required
-                      />
+                      <div className="relative">
+                        <Mail className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+                        <Input
+                          id="forgot-email"
+                          type="email"
+                          placeholder="tu@email.com"
+                          value={email}
+                          onChange={(event) => setEmail(event.target.value)}
+                          disabled={loading}
+                          required
+                          className="h-12 rounded-xl pl-12 font-semibold"
+                        />
+                      </div>
                     </div>
 
                     <AuthCaptcha
@@ -251,11 +266,7 @@ export default function ForgotPasswordPage() {
                       resetKey={captchaResetKey}
                     />
 
-                    <Button
-                      type="submit"
-                      disabled={loading}
-                      className="w-full bg-primary hover:bg-primary/90"
-                    >
+                    <Button type="submit" disabled={loading} className="commerce-cta-green h-12 w-full rounded-xl">
                       {loading ? (
                         <>
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -270,11 +281,12 @@ export default function ForgotPasswordPage() {
               </>
             )}
 
-            <div className="mt-6 text-center text-sm">
-              <Link href="/login" className="font-semibold text-primary hover:underline">
+            <Button asChild variant="outline" className="mt-6 h-12 w-full rounded-xl font-black">
+              <Link href="/login">
+                <ArrowLeft className="mr-2 h-4 w-4" />
                 Volver al login
               </Link>
-            </div>
+            </Button>
           </CardContent>
         </Card>
       </div>

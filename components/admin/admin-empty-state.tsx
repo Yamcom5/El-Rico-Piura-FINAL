@@ -12,7 +12,7 @@ interface AdminEmptyStateProps {
 
 export function AdminEmptyState({ title, description }: AdminEmptyStateProps) {
   return (
-    <Empty className="border-0 py-8">
+    <Empty className="rounded-2xl border border-dashed bg-muted/20 py-10">
       <EmptyHeader>
         <EmptyTitle>{title}</EmptyTitle>
         {description && <EmptyDescription>{description}</EmptyDescription>}

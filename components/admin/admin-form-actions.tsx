@@ -17,8 +17,8 @@ export function AdminFormActions({
   savingLabel = 'Guardando...',
 }: AdminFormActionsProps) {
   return (
-    <div className="grid gap-2 border-t pt-4 sm:grid-cols-[1fr_auto]">
-      <Button onClick={onSave} disabled={saving} className="min-h-10 bg-primary font-semibold shadow-sm hover:bg-primary/90">
+    <div className="grid gap-3 border-t pt-5 sm:grid-cols-[1fr_auto]">
+      <Button onClick={onSave} disabled={saving} className="min-h-11 rounded-xl bg-primary font-black shadow-sm hover:bg-primary/90">
         {saving ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -28,7 +28,7 @@ export function AdminFormActions({
           saveLabel
         )}
       </Button>
-      <Button onClick={onCancel} variant="outline" className="min-h-10 px-6" disabled={saving}>
+      <Button onClick={onCancel} variant="outline" className="min-h-11 rounded-xl px-6 font-black" disabled={saving}>
         Cancelar
       </Button>
     </div>

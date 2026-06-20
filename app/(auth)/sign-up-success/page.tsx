@@ -2,47 +2,59 @@
 
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { CheckCircle2 } from 'lucide-react'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { CheckCircle2, MailCheck, ShoppingBag } from 'lucide-react'
 
 export default function SignUpSuccessPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background via-background to-accent/5 px-4">
-      <div className="w-full max-w-md">
-        <Card className="shadow-lg">
-          <CardHeader className="text-center">
-            <div className="mb-4 flex justify-center">
-              <CheckCircle2 className="h-16 w-16 text-green-600" />
+    <div className="menu-stage flex min-h-screen items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
+      <div className="w-full max-w-xl">
+        <Card className="overflow-hidden rounded-[32px] border-[#ead2bb] bg-white shadow-[0_20px_55px_rgba(49,24,10,0.14)]">
+          <div className="bg-[#1f6b36] p-8 text-center text-white">
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-[#c8f000] text-[#1f2b12]">
+              <CheckCircle2 className="h-11 w-11" />
             </div>
-            <CardTitle>¡Registro exitoso!</CardTitle>
-            <CardDescription>Hemos enviado un email de confirmación.</CardDescription>
+            <p className="mt-6 text-xs font-black uppercase tracking-[0.35em] text-[#ffe16a]">
+              Registro exitoso
+            </p>
+            <h1 className="mt-3 text-4xl font-black uppercase leading-none">
+              Revisa tu correo
+            </h1>
+          </div>
+
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl font-black">Cuenta creada</CardTitle>
+            <p className="text-sm font-semibold text-muted-foreground">
+              Enviamos un email de confirmacion para activar tu acceso.
+            </p>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="rounded-lg bg-muted p-4">
-              <p className="mb-2 text-sm text-foreground">
-                <strong>Paso siguiente:</strong>
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Revisa tu email y haz clic en el enlace de confirmación. Esto te permitirá
-                iniciar sesión en tu cuenta.
-              </p>
+          <CardContent className="space-y-6 p-5 sm:p-6">
+            <div className="rounded-2xl border border-[#ead2bb] bg-[#fffaf2] p-5">
+              <div className="flex gap-3">
+                <MailCheck className="mt-1 h-6 w-6 shrink-0 text-primary" />
+                <div>
+                  <p className="font-black text-foreground">Paso siguiente</p>
+                  <p className="mt-1 text-sm font-semibold text-muted-foreground">
+                    Abre tu correo y confirma tu cuenta desde el enlace recibido. Luego podras iniciar sesion.
+                  </p>
+                </div>
+              </div>
             </div>
 
-            <div className="space-y-3">
-              <Button asChild className="w-full bg-primary hover:bg-primary/90">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Button asChild className="commerce-cta-green h-12 rounded-xl">
                 <Link href="/login">Volver al login</Link>
               </Button>
-              <Button asChild variant="outline" className="w-full">
-                <Link href="/shop">Continuar comprando</Link>
+              <Button asChild variant="outline" className="h-12 rounded-xl font-black">
+                <Link href="/menu">
+                  <ShoppingBag className="mr-2 h-4 w-4" />
+                  Ver menu
+                </Link>
               </Button>
             </div>
 
-            <p className="text-center text-xs text-muted-foreground">
-              Si no recibiste el email, revisa tu carpeta de spam o{' '}
-              <Link href="/login" className="text-primary hover:underline">
-                intenta de nuevo
-              </Link>
-              .
+            <p className="text-center text-xs font-semibold text-muted-foreground">
+              Si no recibiste el email, revisa spam o vuelve a intentar desde login.
             </p>
           </CardContent>
         </Card>

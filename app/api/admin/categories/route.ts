@@ -2,6 +2,15 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/admin-auth'
 import { recordAuditEvent } from '@/lib/order-events'
 import { sanitizeText } from '@/lib/security'
+import { getAdminCategories } from '@/lib/v2/admin'
+
+export async function GET() {
+  const admin = await requireAdmin()
+  if ('error' in admin) return admin.error
+
+  const categories = await getAdminCategories(admin.supabase)
+  return NextResponse.json({ categories })
+}
 
 function categoryPayload(body: unknown) {
   const input = body as Record<string, unknown>

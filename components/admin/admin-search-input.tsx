@@ -21,7 +21,7 @@ export function AdminSearchInput({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        className="h-11 rounded-xl bg-background/80 pl-9 shadow-xs"
+        className="h-11 rounded-xl bg-background pl-9 font-semibold shadow-xs"
         aria-label={ariaLabel}
       />
     </div>

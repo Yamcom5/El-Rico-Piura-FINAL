@@ -2,6 +2,15 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/admin-auth'
 import { recordAuditEvent } from '@/lib/order-events'
 import { normalizeSafeImageUrl, sanitizeText } from '@/lib/security'
+import { getAdminExtrasData } from '@/lib/v2/admin'
+
+export async function GET() {
+  const admin = await requireAdmin()
+  if ('error' in admin) return admin.error
+
+  const data = await getAdminExtrasData(admin.supabase)
+  return NextResponse.json(data)
+}
 
 function extraPayload(body: unknown) {
   const input = body as Record<string, unknown>

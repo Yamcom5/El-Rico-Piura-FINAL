@@ -19,7 +19,7 @@ import {
   type CustomerAddress,
 } from '@/lib/addresses'
 import { createClient } from '@/lib/supabase/client'
-import { Check, Edit2, Loader2, MapPin, Plus, Trash2 } from 'lucide-react'
+import { Check, Edit2, Home, Loader2, MapPin, Plus, Star, Trash2, X } from 'lucide-react'
 
 export default function AddressesPage() {
   const router = useRouter()
@@ -108,7 +108,7 @@ export default function AddressesPage() {
     setMessage('')
 
     if (!formData.street || !formData.number || !formData.district || !formData.phone) {
-      setError('Completa calle, número, distrito y teléfono para guardar la dirección.')
+      setError('Completa calle, numero, distrito y telefono para guardar la direccion.')
       return
     }
 
@@ -119,11 +119,11 @@ export default function AddressesPage() {
       await saveCustomerAddress(supabase, user.id, formData, editing)
 
       await loadAddresses(user.id)
-      setMessage(editing ? 'Dirección actualizada correctamente.' : 'Dirección guardada correctamente.')
+      setMessage(editing ? 'Direccion actualizada correctamente.' : 'Direccion guardada correctamente.')
       setShowForm(false)
     } catch (error) {
       console.error('Error saving address:', error)
-      setError('No se pudo guardar la dirección. Intenta nuevamente.')
+      setError('No se pudo guardar la direccion. Intenta nuevamente.')
     } finally {
       setSaving(false)
     }
@@ -135,7 +135,7 @@ export default function AddressesPage() {
       return
     }
 
-    if (!confirm('¿Estás seguro de que deseas eliminar esta dirección?')) return
+    if (!confirm('Estas seguro de que deseas eliminar esta direccion?')) return
 
     setError('')
     setMessage('')
@@ -144,10 +144,10 @@ export default function AddressesPage() {
       const supabase = createClient()
       await deleteCustomerAddress(supabase, user.id, id)
       await loadAddresses(user.id)
-      setMessage('Dirección eliminada correctamente.')
+      setMessage('Direccion eliminada correctamente.')
     } catch (error) {
       console.error('Error deleting address:', error)
-      setError('No se pudo eliminar la dirección.')
+      setError('No se pudo eliminar la direccion.')
     }
   }
 
@@ -164,10 +164,10 @@ export default function AddressesPage() {
       const supabase = createClient()
       await setDefaultCustomerAddress(supabase, user.id, id)
       await loadAddresses(user.id)
-      setMessage('Dirección predeterminada actualizada.')
+      setMessage('Direccion predeterminada actualizada.')
     } catch (error) {
       console.error('Error setting default:', error)
-      setError('No se pudo actualizar la dirección predeterminada.')
+      setError('No se pudo actualizar la direccion predeterminada.')
     }
   }
 
@@ -177,209 +177,254 @@ export default function AddressesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground">Direcciones</h1>
-          <p className="mt-1 text-muted-foreground">Administra tus direcciones frecuentes.</p>
-        </div>
-        {!showForm && (
-          <Button onClick={handleAddNew} className="bg-primary hover:bg-primary/90">
-            <Plus className="mr-2 h-4 w-4" />
-            Agregar dirección
-          </Button>
-        )}
-      </div>
-
-      {error && <ClientAlert variant="error">{error}</ClientAlert>}
-      {message && <ClientAlert variant="success">{message}</ClientAlert>}
-
-      {showForm && (
-        <Card>
-          <CardHeader>
-            <CardTitle>{editing ? 'Editar dirección' : 'Nueva dirección'}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <label htmlFor="address-street" className="text-sm font-medium text-foreground">
-                  Calle *
-                </label>
-                <Input
-                  id="address-street"
-                  value={formData.street}
-                  onChange={(event) => setFormData({ ...formData, street: event.target.value })}
-                  placeholder="Ej: Calle Lima"
-                />
+      <Card className="overflow-hidden rounded-[24px] border-[#ead2bb] bg-white shadow-sm">
+        <CardHeader className="border-b border-[#ead2bb] bg-[#fffaf2]">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                <MapPin className="h-6 w-6" />
               </div>
-              <div className="space-y-2">
-                <label htmlFor="address-number" className="text-sm font-medium text-foreground">
-                  Número *
-                </label>
-                <Input
-                  id="address-number"
-                  value={formData.number}
-                  onChange={(event) => setFormData({ ...formData, number: event.target.value })}
-                  placeholder="Ej: 123"
-                />
+              <div>
+                <CardTitle className="text-2xl font-black">Direcciones</CardTitle>
+                <p className="mt-1 text-sm font-semibold text-muted-foreground">
+                  Guarda tus puntos de entrega frecuentes para acelerar el checkout.
+                </p>
               </div>
-              <div className="space-y-2">
-                <label htmlFor="address-apartment" className="text-sm font-medium text-foreground">
-                  Apartamento
-                </label>
-                <Input
-                  id="address-apartment"
-                  value={formData.apartment}
+            </div>
+            {!showForm && (
+              <Button onClick={handleAddNew} className="commerce-cta-green h-12 rounded-xl">
+                <Plus className="mr-2 h-4 w-4" />
+                Agregar direccion
+              </Button>
+            )}
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-5 p-5 sm:p-6">
+          {error && <ClientAlert variant="error">{error}</ClientAlert>}
+          {message && <ClientAlert variant="success">{message}</ClientAlert>}
+
+          {showForm && (
+            <div className="rounded-[22px] border border-[#ead2bb] bg-[#fffaf2] p-4 sm:p-5">
+              <div className="mb-5 flex items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-black text-foreground">
+                    {editing ? 'Editar direccion' : 'Nueva direccion'}
+                  </h2>
+                  <p className="text-sm font-semibold text-muted-foreground">
+                    Completa los datos necesarios para coordinar la entrega.
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setShowForm(false)}
+                  disabled={saving}
+                  className="rounded-full"
+                  aria-label="Cerrar formulario"
+                >
+                  <X className="h-5 w-5" />
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="space-y-2 sm:col-span-2">
+                  <label htmlFor="address-street" className="text-sm font-black text-foreground">
+                    Calle *
+                  </label>
+                  <Input
+                    id="address-street"
+                    value={formData.street}
+                    onChange={(event) => setFormData({ ...formData, street: event.target.value })}
+                    placeholder="Ej: Calle Lima"
+                    className="h-12 rounded-xl bg-white font-semibold"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label htmlFor="address-number" className="text-sm font-black text-foreground">
+                    Numero *
+                  </label>
+                  <Input
+                    id="address-number"
+                    value={formData.number}
+                    onChange={(event) => setFormData({ ...formData, number: event.target.value })}
+                    placeholder="Ej: 123"
+                    className="h-12 rounded-xl bg-white font-semibold"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label htmlFor="address-apartment" className="text-sm font-black text-foreground">
+                    Apartamento
+                  </label>
+                  <Input
+                    id="address-apartment"
+                    value={formData.apartment}
+                    onChange={(event) =>
+                      setFormData({ ...formData, apartment: event.target.value })
+                    }
+                    placeholder="Ej: 4B"
+                    className="h-12 rounded-xl bg-white font-semibold"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label htmlFor="address-district" className="text-sm font-black text-foreground">
+                    Distrito *
+                  </label>
+                  <Input
+                    id="address-district"
+                    value={formData.district}
+                    onChange={(event) => setFormData({ ...formData, district: event.target.value })}
+                    placeholder="Ej: Piura"
+                    className="h-12 rounded-xl bg-white font-semibold"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label htmlFor="address-city" className="text-sm font-black text-foreground">
+                    Ciudad *
+                  </label>
+                  <Input
+                    id="address-city"
+                    value={formData.city}
+                    onChange={(event) => setFormData({ ...formData, city: event.target.value })}
+                    placeholder="Ej: Piura"
+                    className="h-12 rounded-xl bg-white font-semibold"
+                  />
+                </div>
+                <div className="space-y-2 sm:col-span-2">
+                  <label htmlFor="address-phone" className="text-sm font-black text-foreground">
+                    Telefono *
+                  </label>
+                  <Input
+                    id="address-phone"
+                    value={formData.phone}
+                    onChange={(event) => setFormData({ ...formData, phone: event.target.value })}
+                    placeholder="+51 999 999 999"
+                    className="h-12 rounded-xl bg-white font-semibold"
+                  />
+                </div>
+              </div>
+
+              <label className="mt-5 flex items-center gap-3 rounded-2xl border border-[#ead2bb] bg-white p-4 text-sm font-black text-foreground">
+                <input
+                  type="checkbox"
+                  checked={formData.is_default}
                   onChange={(event) =>
-                    setFormData({ ...formData, apartment: event.target.value })
+                    setFormData({ ...formData, is_default: event.target.checked })
                   }
-                  placeholder="Ej: 4B"
+                  className="h-4 w-4 rounded"
                 />
-              </div>
-              <div className="space-y-2">
-                <label htmlFor="address-district" className="text-sm font-medium text-foreground">
-                  Distrito *
-                </label>
-                <Input
-                  id="address-district"
-                  value={formData.district}
-                  onChange={(event) => setFormData({ ...formData, district: event.target.value })}
-                  placeholder="Ej: Piura"
-                />
-              </div>
-              <div className="space-y-2">
-                <label htmlFor="address-city" className="text-sm font-medium text-foreground">
-                  Ciudad *
-                </label>
-                <Input
-                  id="address-city"
-                  value={formData.city}
-                  onChange={(event) => setFormData({ ...formData, city: event.target.value })}
-                  placeholder="Ej: Piura"
-                />
-              </div>
-              <div className="space-y-2">
-                <label htmlFor="address-phone" className="text-sm font-medium text-foreground">
-                  Teléfono *
-                </label>
-                <Input
-                  id="address-phone"
-                  value={formData.phone}
-                  onChange={(event) => setFormData({ ...formData, phone: event.target.value })}
-                  placeholder="+51 999 999 999"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                id="default"
-                checked={formData.is_default}
-                onChange={(event) =>
-                  setFormData({ ...formData, is_default: event.target.checked })
-                }
-                className="rounded"
-              />
-              <label htmlFor="default" className="text-sm font-medium text-foreground">
-                Establecer como dirección predeterminada
+                Establecer como direccion predeterminada
               </label>
-            </div>
 
-            <div className="flex gap-2 pt-4">
-              <Button
-                onClick={handleSave}
-                disabled={saving}
-                className="flex-1 bg-primary hover:bg-primary/90"
-              >
-                {saving ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Guardando...
-                  </>
-                ) : (
-                  'Guardar'
-                )}
-              </Button>
-              <Button
-                onClick={() => setShowForm(false)}
-                variant="outline"
-                className="flex-1"
-                disabled={saving}
-              >
-                Cancelar
-              </Button>
+              <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                <Button
+                  onClick={handleSave}
+                  disabled={saving}
+                  className="commerce-cta-green h-12 flex-1 rounded-xl"
+                >
+                  {saving ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Guardando...
+                    </>
+                  ) : (
+                    'Guardar direccion'
+                  )}
+                </Button>
+                <Button
+                  onClick={() => setShowForm(false)}
+                  variant="outline"
+                  className="h-12 flex-1 rounded-xl font-black"
+                  disabled={saving}
+                >
+                  Cancelar
+                </Button>
+              </div>
             </div>
-          </CardContent>
-        </Card>
-      )}
+          )}
 
-      {addresses.length > 0 && !showForm && (
-        <div className="space-y-4">
-          {addresses.map((address) => (
-            <Card key={address.id}>
-              <CardContent className="pt-6">
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-2 flex flex-wrap items-center gap-2">
-                      <h3 className="font-semibold text-foreground">
+          {addresses.length > 0 && !showForm && (
+            <div className="grid gap-4">
+              {addresses.map((address) => (
+                <div
+                  key={address.id}
+                  className={`rounded-[22px] border p-4 transition hover:shadow-md sm:p-5 ${
+                    address.is_default
+                      ? 'border-primary/40 bg-primary/5'
+                      : 'border-[#ead2bb] bg-[#fffaf2]'
+                  }`}
+                >
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-3 flex flex-wrap items-center gap-2">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-primary shadow-sm">
+                          <Home className="h-5 w-5" />
+                        </div>
+                        {address.is_default && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-black text-primary-foreground">
+                            <Star className="h-3.5 w-3.5" />
+                            Predeterminada
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="text-lg font-black text-foreground">
                         {address.street} {address.number}
                         {address.apartment && `, Apt. ${address.apartment}`}
                       </h3>
-                      {address.is_default && (
-                        <span className="rounded bg-primary px-2 py-1 text-xs text-primary-foreground">
-                          Predeterminada
-                        </span>
-                      )}
+                      <p className="mt-1 text-sm font-semibold text-muted-foreground">
+                        {address.district}, {address.city}
+                      </p>
+                      <p className="text-sm font-semibold text-muted-foreground">Tel: {address.phone}</p>
                     </div>
-                    <p className="text-sm text-muted-foreground">
-                      {address.district}, {address.city}
-                    </p>
-                    <p className="text-sm text-muted-foreground">Tel: {address.phone}</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {!address.is_default && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      {!address.is_default && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleSetDefault(address.id)}
+                          className="h-10 rounded-xl font-black"
+                          aria-label={`Establecer ${address.street} ${address.number} como direccion predeterminada`}
+                        >
+                          <Check className="mr-2 h-4 w-4" />
+                          Usar
+                        </Button>
+                      )}
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => handleSetDefault(address.id)}
-                        aria-label={`Establecer ${address.street} ${address.number} como dirección predeterminada`}
+                        onClick={() => handleEdit(address)}
+                        className="h-10 rounded-xl font-black"
+                        aria-label={`Editar direccion ${address.street} ${address.number}`}
                       >
-                        <Check className="h-4 w-4" />
+                        <Edit2 className="h-4 w-4" />
                       </Button>
-                    )}
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleEdit(address)}
-                      aria-label={`Editar dirección ${address.street} ${address.number}`}
-                    >
-                      <Edit2 className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleDelete(address.id)}
-                      aria-label={`Eliminar dirección ${address.street} ${address.number}`}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleDelete(address.id)}
+                        className="h-10 rounded-xl font-black text-destructive hover:text-destructive"
+                        aria-label={`Eliminar direccion ${address.street} ${address.number}`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
+              ))}
+            </div>
+          )}
 
-      {addresses.length === 0 && !showForm && (
-        <ClientEmptyState
-          icon={<MapPin />}
-          title="No tienes direcciones guardadas"
-          description="Agrega una dirección frecuente para completar tus pedidos más rápido."
-          actionLabel="Agregar tu primera dirección"
-          onAction={handleAddNew}
-        />
-      )}
+          {addresses.length === 0 && !showForm && (
+            <ClientEmptyState
+              icon={<MapPin />}
+              title="No tienes direcciones guardadas"
+              description="Agrega una direccion frecuente para completar tus pedidos mas rapido."
+              actionLabel="Agregar tu primera direccion"
+              onAction={handleAddNew}
+            />
+          )}
+        </CardContent>
+      </Card>
     </div>
   )
 }

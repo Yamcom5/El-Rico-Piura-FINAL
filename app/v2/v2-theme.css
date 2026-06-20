@@ -1,0 +1,59 @@
+/* Vmejorada (v2) design tokens — scoped under .v2-scope so the current app is untouched. */
+
+.v2-scope {
+  --brand: #2ca5de;
+  --brand-deep: #1e4370;
+  --brand-ink: #3c3950;
+  --accent: #00bcd4;
+
+  --ink: #262626;
+  --surface: #ffffff;
+  --surface-2: #f4f6f7;
+  --muted: #5f727f;
+  --muted-2: #99a9b5;
+  --border-c: #e3e8eb;
+
+  --status-pending: #f5b50a;
+  --status-confirmed: #2ca5de;
+  --status-preparing: #1e4370;
+  --status-in_transit: #00bcd4;
+  --status-delivered: #39b54a;
+  --status-cancelled: #cf2e2e;
+
+  --radius-v2: 4px;
+
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* Headings: typography only — never set color here, callers control it per section
+   (dark text on light sections, white over the hero image) to avoid specificity fights. */
+.v2-scope h1,
+.v2-scope h2,
+.v2-scope h3,
+.v2-scope h4,
+.v2-scope h5,
+.v2-scope h6 {
+  font-family: var(--font-montserrat), ui-sans-serif, sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+}
+
+/* Utility for non-heading elements that still need the display typeface
+   (buttons, eyebrows) without relying on ambiguous Tailwind arbitrary font-family values. */
+.v2-scope .font-display {
+  font-family: var(--font-montserrat), ui-sans-serif, sans-serif;
+}
+
+/* Desktop-only zoom: replicates the user's "110% browser zoom" preference
+   (less dead space on wide viewports) without touching mobile/tablet layout. */
+@media (min-width: 1024px) {
+  .v2-scope {
+    zoom: 1.1;
+  }
+}

@@ -2,6 +2,25 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/admin-auth'
 import { recordAuditEvent } from '@/lib/order-events'
 import { isValidUuid, normalizeSafeImageUrl, sanitizeText } from '@/lib/security'
+import { getAdminProductsData } from '@/lib/v2/admin'
+
+export async function GET() {
+  const admin = await requireAdmin()
+  if ('error' in admin) return admin.error
+
+  const data = await getAdminProductsData(admin.supabase)
+  const [extrasResult, productExtrasResult] = await Promise.all([
+    admin.supabase.from('extras').select('id, name, price').eq('is_active', true).order('order_index'),
+    admin.supabase.from('product_extras').select('product_id, extra_id, max_quantity'),
+  ])
+
+  return NextResponse.json({
+    products: data.products,
+    categories: data.categories,
+    extras: extrasResult.data || [],
+    productExtras: productExtrasResult.data || [],
+  })
+}
 
 function productPayload(body: unknown) {
   const input = body as Record<string, unknown>

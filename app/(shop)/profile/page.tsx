@@ -4,12 +4,12 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ClientAlert, ClientPageLoader } from '@/components/shop/client-feedback'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { useUser } from '@/hooks/use-user'
 import { sanitizeText } from '@/lib/security'
 import { createClient } from '@/lib/supabase/client'
-import { Loader2 } from 'lucide-react'
+import { Loader2, Mail, Phone, Save, User } from 'lucide-react'
 
 interface Profile {
   first_name: string
@@ -103,86 +103,116 @@ export default function ProfilePage() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Información personal</CardTitle>
-        <CardDescription>Actualiza los datos que usaremos para atender tus pedidos.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        {error && <ClientAlert variant="error">{error}</ClientAlert>}
-        {message && <ClientAlert variant="success">{message}</ClientAlert>}
+    <div className="space-y-6">
+      <Card className="overflow-hidden rounded-[24px] border-[#ead2bb] bg-white shadow-sm">
+        <CardHeader className="border-b border-[#ead2bb] bg-[#fffaf2]">
+          <div className="flex items-start gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <User className="h-6 w-6" />
+            </div>
+            <div>
+              <CardTitle className="text-2xl font-black">Datos personales</CardTitle>
+              <p className="mt-1 text-sm font-semibold text-muted-foreground">
+                Estos datos ayudan al equipo a identificarte y coordinar tus pedidos.
+              </p>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-6 p-5 sm:p-6">
+          {error && <ClientAlert variant="error">{error}</ClientAlert>}
+          {message && <ClientAlert variant="success">{message}</ClientAlert>}
 
-        <div className="space-y-2">
-          <label htmlFor="profile-email" className="text-sm font-medium text-foreground">
-            Correo electrónico
-          </label>
-          <Input
-            id="profile-email"
-            type="email"
-            value={user?.email || ''}
-            disabled
-            className="bg-muted"
-          />
-          <p className="text-xs text-muted-foreground">No se puede cambiar desde aquí.</p>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
-            <label htmlFor="profile-first-name" className="text-sm font-medium text-foreground">
-              Nombre
+          <div className="rounded-2xl border border-[#ead2bb] bg-[#fffaf2] p-4">
+            <label htmlFor="profile-email" className="text-xs font-black uppercase tracking-[0.18em] text-muted-foreground">
+              Correo electronico
             </label>
-            <Input
-              id="profile-first-name"
-              type="text"
-              placeholder="Juan"
-              value={profile.first_name}
-              onChange={(event) => setProfile({ ...profile, first_name: event.target.value })}
-            />
+            <div className="relative mt-2">
+              <Mail className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                id="profile-email"
+                type="email"
+                value={user?.email || ''}
+                disabled
+                className="h-12 rounded-xl bg-white pl-12 font-semibold"
+              />
+            </div>
+            <p className="mt-2 text-xs font-semibold text-muted-foreground">
+              El correo pertenece a tu sesion y no se cambia desde esta pantalla.
+            </p>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <label htmlFor="profile-first-name" className="text-sm font-black text-foreground">
+                Nombre
+              </label>
+              <Input
+                id="profile-first-name"
+                type="text"
+                placeholder="Juan"
+                value={profile.first_name}
+                onChange={(event) => setProfile({ ...profile, first_name: event.target.value })}
+                className="h-12 rounded-xl font-semibold"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label htmlFor="profile-last-name" className="text-sm font-black text-foreground">
+                Apellido
+              </label>
+              <Input
+                id="profile-last-name"
+                type="text"
+                placeholder="Perez"
+                value={profile.last_name}
+                onChange={(event) => setProfile({ ...profile, last_name: event.target.value })}
+                className="h-12 rounded-xl font-semibold"
+              />
+            </div>
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="profile-last-name" className="text-sm font-medium text-foreground">
-              Apellido
+            <label htmlFor="profile-phone" className="text-sm font-black text-foreground">
+              Telefono
             </label>
-            <Input
-              id="profile-last-name"
-              type="text"
-              placeholder="Pérez"
-              value={profile.last_name}
-              onChange={(event) => setProfile({ ...profile, last_name: event.target.value })}
-            />
+            <div className="relative">
+              <Phone className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                id="profile-phone"
+                type="tel"
+                placeholder="+51 999 999 999"
+                value={profile.phone}
+                onChange={(event) => setProfile({ ...profile, phone: event.target.value })}
+                className="h-12 rounded-xl pl-12 font-semibold"
+              />
+            </div>
           </div>
-        </div>
 
-        <div className="space-y-2">
-          <label htmlFor="profile-phone" className="text-sm font-medium text-foreground">
-            Teléfono
-          </label>
-          <Input
-            id="profile-phone"
-            type="tel"
-            placeholder="+51 999 999 999"
-            value={profile.phone}
-            onChange={(event) => setProfile({ ...profile, phone: event.target.value })}
-          />
-        </div>
-
-        <Button
-          onClick={handleSave}
-          disabled={saving}
-          className="bg-primary hover:bg-primary/90"
-          size="lg"
-        >
-          {saving ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Guardando...
-            </>
-          ) : (
-            'Guardar cambios'
-          )}
-        </Button>
-      </CardContent>
-    </Card>
+          <div className="flex flex-col gap-3 border-t border-[#ead2bb] pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm font-semibold text-muted-foreground">
+              Guarda tus cambios antes de volver al menu o iniciar un pedido.
+            </p>
+            <Button
+              onClick={handleSave}
+              disabled={saving}
+              className="commerce-cta-green h-12 rounded-xl px-6"
+              size="lg"
+            >
+              {saving ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Guardando...
+                </>
+              ) : (
+                <>
+                  <Save className="mr-2 h-4 w-4" />
+                  Guardar cambios
+                </>
+              )}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
   )
 }

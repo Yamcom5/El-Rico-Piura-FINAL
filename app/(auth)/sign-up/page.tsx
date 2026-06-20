@@ -7,10 +7,10 @@ import { useRouter } from 'next/navigation'
 import { AuthCaptcha, isCaptchaEnabled } from '@/components/auth/auth-captcha'
 import { ClientAlert } from '@/components/shop/client-feedback'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { createClient } from '@/lib/supabase/client'
-import { Loader2 } from 'lucide-react'
+import { ArrowRight, Loader2, LockKeyhole, Mail, Sparkles, UserRound } from 'lucide-react'
 
 export default function SignUpPage() {
   const [firstName, setFirstName] = useState('')
@@ -38,17 +38,17 @@ export default function SignUpPage() {
     }
 
     if (!email.trim()) {
-      setError('Ingresa tu correo electrónico.')
+      setError('Ingresa tu correo electronico.')
       return
     }
 
     if (password.length < 8) {
-      setError('La contraseña debe tener al menos 8 caracteres.')
+      setError('La contrasena debe tener al menos 8 caracteres.')
       return
     }
 
     if (password !== confirmPassword) {
-      setError('Las contraseñas no coinciden.')
+      setError('Las contrasenas no coinciden.')
       return
     }
 
@@ -85,7 +85,7 @@ export default function SignUpPage() {
       router.push('/sign-up-success')
     } catch (error) {
       console.error('Error signing up:', error)
-      setError('Ocurrió un error. Por favor intenta nuevamente.')
+      setError('Ocurrio un error. Por favor intenta nuevamente.')
     } finally {
       setLoading(false)
       setCaptchaResetKey((current) => current + 1)
@@ -93,135 +93,169 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background via-background to-accent/5 px-4 py-12">
-      <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          <h1 className="mb-2 text-4xl font-bold text-foreground">El Rico Piura</h1>
-          <p className="text-muted-foreground">Crea tu cuenta</p>
-        </div>
+    <div className="menu-stage min-h-screen px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-6xl items-center gap-8 lg:grid-cols-[460px_1fr]">
+        <section>
+          <div className="mb-6 text-center lg:text-left">
+            <p className="text-xs font-black uppercase tracking-[0.35em] text-primary">
+              Nueva cuenta
+            </p>
+            <h1 className="mt-3 text-4xl font-black uppercase leading-none text-foreground">
+              Registrate
+            </h1>
+            <p className="mt-3 text-sm font-semibold text-muted-foreground">
+              Crea una cuenta para guardar direcciones y hacer seguimiento de tus pedidos.
+            </p>
+          </div>
 
-        <Card className="shadow-lg">
-          <CardHeader>
-            <CardTitle>Registro</CardTitle>
-            <CardDescription>Regístrate para hacer pedidos.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSignUp} className="space-y-4">
-              {error && <ClientAlert variant="error">{error}</ClientAlert>}
+          <Card className="overflow-hidden rounded-[28px] border-[#ead2bb] bg-white shadow-[0_18px_45px_rgba(49,24,10,0.12)]">
+            <CardHeader className="border-b border-[#ead2bb] bg-[#fffaf2]">
+              <CardTitle className="flex items-center gap-3 text-2xl font-black">
+                <Sparkles className="h-6 w-6 text-primary" />
+                Crear cuenta
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-5 sm:p-6">
+              <form onSubmit={handleSignUp} className="space-y-5">
+                {error && <ClientAlert variant="error">{error}</ClientAlert>}
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-2">
-                  <label htmlFor="sign-up-first-name" className="text-sm font-medium text-foreground">
-                    Nombre
-                  </label>
-                  <Input
-                    id="sign-up-first-name"
-                    placeholder="Juan"
-                    value={firstName}
-                    onChange={(event) => setFirstName(event.target.value)}
-                    disabled={loading}
-                    required
-                  />
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <label htmlFor="sign-up-first-name" className="text-sm font-black text-foreground">
+                      Nombre
+                    </label>
+                    <Input
+                      id="sign-up-first-name"
+                      placeholder="Juan"
+                      value={firstName}
+                      onChange={(event) => setFirstName(event.target.value)}
+                      disabled={loading}
+                      required
+                      className="h-12 rounded-xl font-semibold"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label htmlFor="sign-up-last-name" className="text-sm font-black text-foreground">
+                      Apellido
+                    </label>
+                    <Input
+                      id="sign-up-last-name"
+                      placeholder="Perez"
+                      value={lastName}
+                      onChange={(event) => setLastName(event.target.value)}
+                      disabled={loading}
+                      required
+                      className="h-12 rounded-xl font-semibold"
+                    />
+                  </div>
                 </div>
+
                 <div className="space-y-2">
-                  <label htmlFor="sign-up-last-name" className="text-sm font-medium text-foreground">
-                    Apellido
+                  <label htmlFor="sign-up-email" className="text-sm font-black text-foreground">
+                    Correo electronico
                   </label>
-                  <Input
-                    id="sign-up-last-name"
-                    placeholder="Pérez"
-                    value={lastName}
-                    onChange={(event) => setLastName(event.target.value)}
-                    disabled={loading}
-                    required
-                  />
+                  <div className="relative">
+                    <Mail className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      id="sign-up-email"
+                      type="email"
+                      placeholder="tu@email.com"
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                      disabled={loading}
+                      required
+                      className="h-12 rounded-xl pl-12 font-semibold"
+                    />
+                  </div>
                 </div>
-              </div>
 
-              <div className="space-y-2">
-                <label htmlFor="sign-up-email" className="text-sm font-medium text-foreground">
-                  Correo electrónico
-                </label>
-                <Input
-                  id="sign-up-email"
-                  type="email"
-                  placeholder="tu@email.com"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  disabled={loading}
-                  required
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <label htmlFor="sign-up-password" className="text-sm font-black text-foreground">
+                      Contrasena
+                    </label>
+                    <div className="relative">
+                      <LockKeyhole className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+                      <Input
+                        id="sign-up-password"
+                        type="password"
+                        placeholder="********"
+                        value={password}
+                        onChange={(event) => setPassword(event.target.value)}
+                        disabled={loading}
+                        required
+                        className="h-12 rounded-xl pl-12 font-semibold"
+                      />
+                    </div>
+                    <p className="text-xs font-semibold text-muted-foreground">Minimo 8 caracteres.</p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label htmlFor="sign-up-confirm-password" className="text-sm font-black text-foreground">
+                      Confirmar
+                    </label>
+                    <Input
+                      id="sign-up-confirm-password"
+                      type="password"
+                      placeholder="********"
+                      value={confirmPassword}
+                      onChange={(event) => setConfirmPassword(event.target.value)}
+                      disabled={loading}
+                      required
+                      className="h-12 rounded-xl font-semibold"
+                    />
+                  </div>
+                </div>
+
+                <AuthCaptcha
+                  onVerify={setCaptchaToken}
+                  onReset={resetCaptcha}
+                  resetKey={captchaResetKey}
                 />
-              </div>
 
-              <div className="space-y-2">
-                <label htmlFor="sign-up-password" className="text-sm font-medium text-foreground">
-                  Contraseña
-                </label>
-                <Input
-                  id="sign-up-password"
-                  type="password"
-                  placeholder="********"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  disabled={loading}
-                  required
-                />
-                <p className="text-xs text-muted-foreground">Mínimo 8 caracteres.</p>
-              </div>
+                <Button type="submit" disabled={loading} className="commerce-cta-green h-12 w-full rounded-xl">
+                  {loading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Registrando...
+                    </>
+                  ) : (
+                    <>
+                      Crear cuenta
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </>
+                  )}
+                </Button>
+              </form>
 
-              <div className="space-y-2">
-                <label htmlFor="sign-up-confirm-password" className="text-sm font-medium text-foreground">
-                  Confirmar contraseña
-                </label>
-                <Input
-                  id="sign-up-confirm-password"
-                  type="password"
-                  placeholder="********"
-                  value={confirmPassword}
-                  onChange={(event) => setConfirmPassword(event.target.value)}
-                  disabled={loading}
-                  required
-                />
-              </div>
-
-              <AuthCaptcha
-                onVerify={setCaptchaToken}
-                onReset={resetCaptcha}
-                resetKey={captchaResetKey}
-              />
-
-              <Button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-primary hover:bg-primary/90"
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Registrando...
-                  </>
-                ) : (
-                  'Crear cuenta'
-                )}
-              </Button>
-            </form>
-
-            <div className="mt-6 text-center">
-              <p className="text-sm text-muted-foreground">
-                ¿Ya tienes cuenta?{' '}
-                <Link href="/login" className="font-semibold text-primary hover:underline">
-                  Inicia sesión
+              <div className="mt-6 text-center text-sm font-semibold text-muted-foreground">
+                Ya tienes cuenta?{' '}
+                <Link href="/login" className="font-black text-primary hover:underline">
+                  Inicia sesion
                 </Link>
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+              </div>
 
-        <div className="mt-6 text-center">
-          <Button asChild variant="outline" className="w-full">
-            <Link href="/shop">Continuar como invitado</Link>
-          </Button>
-        </div>
+              <Button asChild variant="outline" className="mt-5 h-12 w-full rounded-xl font-black">
+                <Link href="/menu">Continuar como invitado</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </section>
+
+        <section className="hidden overflow-hidden rounded-[32px] border border-[#ead2bb] bg-[#1f6b36] p-8 text-white shadow-[0_20px_55px_rgba(49,24,10,0.16)] lg:block">
+          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#c8f000] text-[#1f2b12]">
+            <UserRound className="h-8 w-8" />
+          </div>
+          <p className="mt-16 text-xs font-black uppercase tracking-[0.35em] text-[#ffe16a]">
+            Cuenta cliente
+          </p>
+          <h2 className="mt-4 max-w-xl text-6xl font-black uppercase leading-none">
+            Tus pedidos quedan a mano.
+          </h2>
+          <p className="mt-6 max-w-md text-base font-semibold text-white/75">
+            Guarda direcciones, consulta estados y completa nuevas compras con menos pasos.
+          </p>
+        </section>
       </div>
     </div>
   )
