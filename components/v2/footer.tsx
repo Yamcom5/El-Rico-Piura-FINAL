@@ -35,17 +35,17 @@ export function Footer() {
             </p>
             <ul className="space-y-2 text-sm text-white/85">
               <li>
-                <Link href="/v2/menu" className="transition hover:text-white">
+                <Link href="/menu" className="transition hover:text-white">
                   Menú
                 </Link>
               </li>
               <li>
-                <Link href="/v2/cart" className="transition hover:text-white">
+                <Link href="/cart" className="transition hover:text-white">
                   Carrito
                 </Link>
               </li>
               <li>
-                <Link href="/v2/orders" className="transition hover:text-white">
+                <Link href="/orders" className="transition hover:text-white">
                   Mis pedidos
                 </Link>
               </li>

@@ -24,7 +24,7 @@ export function ProductCard({ product }: ProductCardProps) {
       variants={staggerItem}
       className="flex flex-col overflow-hidden rounded-[var(--radius-v2)] border border-[var(--border-c)] bg-white transition hover:shadow-lg"
     >
-      <Link href={`/v2/product/${product.id}`} className="relative block aspect-[4/3] overflow-hidden bg-[var(--surface-2)]">
+      <Link href={`/product/${product.id}`} className="relative block aspect-[4/3] overflow-hidden bg-[var(--surface-2)]">
         {product.image_url ? (
           <Image
             src={product.image_url}

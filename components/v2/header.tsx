@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 import { useCartV2 } from '@/lib/v2/cart-context'
 import { useUserV2 } from '@/lib/v2/use-user'
 import { createClient } from '@/lib/supabase/client'
+import { HeaderSearch } from '@/components/v2/header-search'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,8 +19,8 @@ import {
 } from '@/components/v2/ui/dropdown-menu'
 
 const NAV_LINKS = [
-  { href: '/v2', label: 'Inicio' },
-  { href: '/v2/menu', label: 'Menú' },
+  { href: '/', label: 'Inicio' },
+  { href: '/menu', label: 'Menú' },
 ]
 
 export function Header() {
@@ -30,15 +31,15 @@ export function Header() {
 
   const handleLogout = async () => {
     await createClient().auth.signOut()
-    window.location.href = '/v2/login'
+    window.location.href = '/login'
   }
 
-  const navLinks = user ? [...NAV_LINKS, { href: '/v2/orders', label: 'Pedidos' }] : NAV_LINKS
+  const navLinks = user ? [...NAV_LINKS, { href: '/orders', label: 'Pedidos' }] : NAV_LINKS
 
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--border-c)] bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/v2" className="font-display text-lg font-extrabold tracking-wide text-[var(--brand-deep)]">
+        <Link href="/" className="font-display text-lg font-extrabold tracking-wide text-[var(--brand-deep)]">
           EL RICO PIURA
         </Link>
 
@@ -61,8 +62,10 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <HeaderSearch />
+
           <Link
-            href="/v2/cart"
+            href="/cart"
             className="relative inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-v2)] text-[var(--brand-deep)] transition hover:bg-[var(--surface-2)]"
             aria-label={`Ver carrito${count > 0 ? ` (${count} productos)` : ''}`}
           >
@@ -89,7 +92,7 @@ export function Header() {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem asChild>
-                      <Link href="/v2/profile" className="w-full">
+                      <Link href="/profile" className="w-full">
                         <User className="h-4 w-4" />
                         Ir a perfil
                       </Link>
@@ -103,7 +106,7 @@ export function Header() {
                 </DropdownMenu>
               ) : (
                 <Link
-                  href="/v2/login"
+                  href="/login"
                   className="font-display rounded-[var(--radius-v2)] px-4 py-2 text-sm font-bold uppercase tracking-wide text-[var(--brand-ink)] transition hover:bg-[var(--surface-2)]"
                 >
                   Entrar
@@ -147,14 +150,14 @@ export function Header() {
               {!loading && !user && (
                 <div className="mt-2 grid gap-2 border-t border-white/10 pt-3">
                   <Link
-                    href="/v2/login"
+                    href="/login"
                     onClick={() => setMobileOpen(false)}
                     className="font-display rounded-[var(--radius-v2)] bg-white px-4 py-3 text-center text-sm font-bold uppercase tracking-wide text-[var(--brand-deep)]"
                   >
                     Iniciar sesión
                   </Link>
                   <Link
-                    href="/v2/sign-up"
+                    href="/sign-up"
                     onClick={() => setMobileOpen(false)}
                     className="font-display rounded-[var(--radius-v2)] border border-white/30 px-4 py-3 text-center text-sm font-bold uppercase tracking-wide text-white"
                   >
@@ -166,7 +169,7 @@ export function Header() {
               {!loading && user && (
                 <div className="mt-2 grid gap-2 border-t border-white/10 pt-3">
                   <Link
-                    href="/v2/profile"
+                    href="/profile"
                     onClick={() => setMobileOpen(false)}
                     className="font-display flex items-center justify-center gap-2 rounded-[var(--radius-v2)] bg-white px-4 py-3 text-sm font-bold uppercase tracking-wide text-[var(--brand-deep)]"
                   >

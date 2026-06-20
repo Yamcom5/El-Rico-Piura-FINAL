@@ -8,9 +8,9 @@ import { cn } from '@/lib/utils'
 import { createClient } from '@/lib/supabase/client'
 
 const PROFILE_LINKS = [
-  { href: '/v2/profile', label: 'Datos personales', icon: User },
-  { href: '/v2/profile/addresses', label: 'Direcciones', icon: MapPin },
-  { href: '/v2/profile/password', label: 'Seguridad', icon: Lock },
+  { href: '/profile', label: 'Datos personales', icon: User },
+  { href: '/profile/addresses', label: 'Direcciones', icon: MapPin },
+  { href: '/profile/password', label: 'Seguridad', icon: Lock },
 ]
 
 export function ProfileShell({ email, children }: { email: string; children: ReactNode }) {
@@ -18,7 +18,7 @@ export function ProfileShell({ email, children }: { email: string; children: Rea
 
   const handleLogout = async () => {
     await createClient().auth.signOut()
-    window.location.href = '/v2/login'
+    window.location.href = '/login'
   }
 
   return (

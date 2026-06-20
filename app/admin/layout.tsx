@@ -1,31 +1,21 @@
 import type { ReactNode } from 'react'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { AdminShell } from './admin-shell'
+import { AdminShellV2 } from '@/components/v2/admin/admin-shell'
 
-export default async function AdminLayout({
-  children,
-}: {
-  children: ReactNode
-}) {
+// Auth-gated via redirect() — force-dynamic so the browser back button can't replay a stale
+// cached render from before/after login (Next.js Router Cache would otherwise serve it).
+export const dynamic = 'force-dynamic'
+
+export default async function V2AdminLayout({ children }: { children: ReactNode }) {
   const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
+  if (!user) redirect('/login?redirectTo=/admin')
 
-  if (!user) {
-    redirect('/login?redirect=admin')
-  }
+  const { data: profile, error } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle()
+  if (error || profile?.role !== 'administrador') redirect('/')
 
-  const { data: profile, error } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .maybeSingle()
-
-  if (error || profile?.role !== 'administrador') {
-    redirect('/shop')
-  }
-
-  return <AdminShell userEmail={user.email}>{children}</AdminShell>
+  return <AdminShellV2 userEmail={user.email ?? ''}>{children}</AdminShellV2>
 }
