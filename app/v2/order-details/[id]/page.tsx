@@ -31,7 +31,7 @@ export default async function V2OrderDetailsPage({ params }: { params: Promise<{
   const bundle = await getCustomerOrderBundleV2(supabase, id, user.id)
   if (!bundle) notFound()
 
-  const { order, items, payments, address } = bundle
+  const { order, items, payments, address, pickupLocation } = bundle
   const subtotal = order.subtotal ?? 0
   const deliveryFee = order.delivery_fee ?? 0
   const discount = order.discount ?? 0
@@ -115,6 +115,18 @@ export default async function V2OrderDetailsPage({ params }: { params: Promise<{
                   {address.district}, {address.city}
                 </p>
                 <p className="text-[var(--muted)]">Tel: {address.phone}</p>
+              </div>
+            ) : pickupLocation ? (
+              <div className="text-sm">
+                <p className="flex items-center gap-2 font-bold text-[var(--ink)]">
+                  <Store className="h-4 w-4 text-[var(--brand)]" />
+                  {pickupLocation.name}
+                </p>
+                <p className="text-[var(--muted)]">
+                  {pickupLocation.address}, {pickupLocation.district}
+                </p>
+                {pickupLocation.opening_hours && <p className="text-[var(--muted)]">{pickupLocation.opening_hours}</p>}
+                {pickupLocation.phone && <p className="text-[var(--muted)]">Tel: {pickupLocation.phone}</p>}
               </div>
             ) : (
               <div className="flex items-center gap-2 text-sm text-[var(--muted)]">

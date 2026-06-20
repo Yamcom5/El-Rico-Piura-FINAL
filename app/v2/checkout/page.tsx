@@ -7,9 +7,11 @@ import { CreditCard, Loader2, MapPin, Plus, Store, Truck } from 'lucide-react'
 import { useCartV2 } from '@/lib/v2/cart-context'
 import { useUserV2 } from '@/lib/v2/use-user'
 import { getCustomerAddressesV2, type CustomerAddressV2 } from '@/lib/v2/addresses'
+import { getActivePickupLocations, type PickupLocationV2 } from '@/lib/v2/pickup-locations'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/v2/ui/button'
 import { SectionHeading } from '@/components/v2/section-heading'
+import { CulqiPayButton } from '@/components/v2/culqi-pay-button'
 
 const DELIVERY_TYPES = [
   { id: 'delivery', name: 'Delivery', description: 'Recibe tu pedido en una dirección guardada', icon: Truck },
@@ -20,6 +22,7 @@ const PAYMENT_METHODS = [
   { id: 'cash', name: 'Efectivo', description: 'Paga cuando recibas tu pedido' },
   { id: 'card', name: 'Tarjeta', description: 'Visa, Mastercard, Amex' },
   { id: 'transfer', name: 'Transferencia', description: 'A nuestra cuenta bancaria' },
+  { id: 'culqi', name: 'Pago online (Culqi)', description: 'Tarjeta procesada al instante — modo de prueba' },
 ] as const
 
 export default function V2CheckoutPage() {
@@ -29,12 +32,15 @@ export default function V2CheckoutPage() {
 
   const [addresses, setAddresses] = useState<CustomerAddressV2[]>([])
   const [addressesLoading, setAddressesLoading] = useState(true)
+  const [pickupLocations, setPickupLocations] = useState<PickupLocationV2[]>([])
   const [deliveryType, setDeliveryType] = useState<'delivery' | 'pickup'>('delivery')
   const [addressId, setAddressId] = useState('')
-  const [paymentMethod, setPaymentMethod] = useState<'cash' | 'card' | 'transfer'>('cash')
+  const [pickupLocationId, setPickupLocationId] = useState('')
+  const [paymentMethod, setPaymentMethod] = useState<'cash' | 'card' | 'transfer' | 'culqi'>('cash')
   const [notes, setNotes] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const [pendingCulqiOrder, setPendingCulqiOrder] = useState<{ orderId: string; total: number } | null>(null)
 
   useEffect(() => {
     if (!userLoading && !user) {
@@ -51,11 +57,16 @@ export default function V2CheckoutPage() {
     ;(async () => {
       try {
         const supabase = createClient()
-        const data = await getCustomerAddressesV2(supabase, user.id)
+        const [addressData, pickupData] = await Promise.all([
+          getCustomerAddressesV2(supabase, user.id),
+          getActivePickupLocations(supabase),
+        ])
         if (!active) return
-        setAddresses(data)
-        const defaultAddress = data.find((address) => address.is_default)
-        setAddressId(defaultAddress?.id ?? data[0]?.id ?? '')
+        setAddresses(addressData)
+        const defaultAddress = addressData.find((address) => address.is_default)
+        setAddressId(defaultAddress?.id ?? addressData[0]?.id ?? '')
+        setPickupLocations(pickupData)
+        setPickupLocationId(pickupData[0]?.id ?? '')
       } finally {
         if (active) setAddressesLoading(false)
       }
@@ -67,12 +78,17 @@ export default function V2CheckoutPage() {
 
   const deliveryFee = deliveryType === 'pickup' ? 0 : 5
   const total = subtotal + deliveryFee
-  const canSubmit = !submitting && (deliveryType === 'pickup' || Boolean(addressId))
+  const canSubmit =
+    !submitting && (deliveryType === 'pickup' ? Boolean(pickupLocationId) : Boolean(addressId))
 
   const handleSubmit = async () => {
     setError('')
     if (deliveryType === 'delivery' && !addressId) {
       setError('Selecciona una dirección de entrega.')
+      return
+    }
+    if (deliveryType === 'pickup' && !pickupLocationId) {
+      setError('Selecciona un local para recojo.')
       return
     }
 
@@ -84,6 +100,7 @@ export default function V2CheckoutPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           addressId,
+          pickupLocationId,
           deliveryType,
           paymentMethod,
           notes,
@@ -168,6 +185,32 @@ export default function V2CheckoutPage() {
                   Agregar nueva dirección
                 </Link>
               </Button>
+            </section>
+          )}
+
+          {deliveryType === 'pickup' && (
+            <section>
+              <h2 className="font-display mb-3 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-[var(--ink)]">
+                <Store className="h-4 w-4 text-[var(--brand)]" />
+                Local de recojo
+              </h2>
+              {pickupLocations.length > 0 ? (
+                <div className="space-y-2">
+                  {pickupLocations.map((location) => (
+                    <OptionCard
+                      key={location.id}
+                      active={pickupLocationId === location.id}
+                      onClick={() => setPickupLocationId(location.id)}
+                      title={location.name}
+                      description={`${location.address}, ${location.district}${location.opening_hours ? ` · ${location.opening_hours}` : ''}`}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <p className="rounded-[var(--radius-v2)] border border-dashed border-[var(--border-c)] p-4 text-sm text-[var(--muted)]">
+                  No hay locales disponibles para recojo en este momento.
+                </p>
+              )}
             </section>
           )}
 

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { CustomerOrderAddressV2, CustomerOrderItemExtraV2, CustomerPaymentV2 } from '@/lib/v2/orders'
+import type { PickupLocationV2 } from '@/lib/v2/pickup-locations'
 
 export interface AdminOrderV2 {
   id: string
@@ -13,6 +14,7 @@ export interface AdminOrderDetailV2 {
   id: string
   user_id: string
   address_id: string | null
+  pickup_location_id: string | null
   status: string
   subtotal: number | null
   delivery_fee: number | null
@@ -132,7 +134,7 @@ export async function getAdminOrderBundle(supabase: SupabaseClient, orderId: str
 
   const order = orderData as AdminOrderDetailV2
 
-  const [itemsResult, paymentsResult, profileResult, addressResult] = await Promise.all([
+  const [itemsResult, paymentsResult, profileResult, addressResult, pickupLocationResult] = await Promise.all([
     supabase
       .from('order_items')
       .select('id, product_id, quantity, price_at_purchase, product:product_id(name)')
@@ -146,12 +148,20 @@ export async function getAdminOrderBundle(supabase: SupabaseClient, orderId: str
           .eq('id', order.address_id)
           .maybeSingle()
       : Promise.resolve({ data: null, error: null }),
+    order.pickup_location_id
+      ? supabase
+          .from('pickup_locations')
+          .select('id, name, address, district, city, phone, opening_hours')
+          .eq('id', order.pickup_location_id)
+          .maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
   ])
 
   if (itemsResult.error) throw itemsResult.error
   if (paymentsResult.error) throw paymentsResult.error
   if (profileResult.error) throw profileResult.error
   if (addressResult.error) throw addressResult.error
+  if (pickupLocationResult.error) throw pickupLocationResult.error
 
   const items = ((itemsResult.data || []) as Array<Record<string, unknown>>).map((row) => ({
     id: String(row.id),
@@ -183,6 +193,7 @@ export async function getAdminOrderBundle(supabase: SupabaseClient, orderId: str
     payments: (paymentsResult.data || []) as CustomerPaymentV2[],
     profile: (profileResult.data as AdminCustomerProfile | null) || null,
     address: (addressResult.data as CustomerOrderAddressV2 | null) || null,
+    pickupLocation: (pickupLocationResult.data as Pick<PickupLocationV2, 'id' | 'name' | 'address' | 'district' | 'city' | 'phone' | 'opening_hours'> | null) || null,
   }
 }
 
@@ -231,6 +242,12 @@ export async function getAdminCategories(supabase: SupabaseClient) {
   const { data, error } = await supabase.from('categories').select('*').order('order_index', { ascending: true })
   if (error) throw error
   return (data || []) as AdminCategoryV2[]
+}
+
+export async function getAdminPickupLocations(supabase: SupabaseClient) {
+  const { data, error } = await supabase.from('pickup_locations').select('*').order('sort_order', { ascending: true })
+  if (error) throw error
+  return (data || []) as PickupLocationV2[]
 }
 
 export async function getAdminExtrasData(supabase: SupabaseClient) {

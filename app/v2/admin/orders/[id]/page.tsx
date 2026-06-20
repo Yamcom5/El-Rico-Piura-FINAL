@@ -22,7 +22,7 @@ export default async function V2AdminOrderDetailPage({ params }: { params: Promi
   const bundle = await getAdminOrderBundle(supabase, id)
   if (!bundle) notFound()
 
-  const { order, items, payments, profile, address } = bundle
+  const { order, items, payments, profile, address, pickupLocation } = bundle
   const subtotal = order.subtotal ?? 0
   const deliveryFee = order.delivery_fee ?? 0
   const discount = order.discount ?? 0
@@ -131,6 +131,15 @@ export default async function V2AdminOrderDetailPage({ params }: { params: Promi
                   {address.district}, {address.city}
                 </p>
                 <p className="text-[var(--muted)]">Tel: {address.phone}</p>
+              </div>
+            ) : pickupLocation ? (
+              <div className="text-sm">
+                <p className="font-bold text-[var(--ink)]">{pickupLocation.name}</p>
+                <p className="text-[var(--muted)]">
+                  {pickupLocation.address}, {pickupLocation.district}
+                </p>
+                {pickupLocation.opening_hours && <p className="text-[var(--muted)]">{pickupLocation.opening_hours}</p>}
+                {pickupLocation.phone && <p className="text-[var(--muted)]">Tel: {pickupLocation.phone}</p>}
               </div>
             ) : (
               <p className="text-sm text-[var(--muted)]">Recojo en tienda o dirección no registrada.</p>

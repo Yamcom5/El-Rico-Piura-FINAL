@@ -13,7 +13,7 @@ interface CheckoutItem {
 const MAX_QUANTITY_PER_ITEM = 99
 const MAX_NOTES_LENGTH = 500
 const MAX_OPTION_LABEL_LENGTH = 250
-const PAYMENT_METHODS = new Set(['cash', 'card', 'transfer'])
+const PAYMENT_METHODS = new Set(['cash', 'card', 'transfer', 'culqi'])
 const DELIVERY_TYPES = new Set(['delivery', 'pickup'])
 
 function jsonError(error: string, status: number) {
@@ -33,6 +33,7 @@ export async function POST(request: NextRequest) {
 
   const body = await request.json().catch(() => null)
   const addressId = isValidUuid(body?.addressId) ? body.addressId : ''
+  const pickupLocationId = isValidUuid(body?.pickupLocationId) ? body.pickupLocationId : ''
   const deliveryType = typeof body?.deliveryType === 'string' ? body.deliveryType : 'delivery'
   const paymentMethod = typeof body?.paymentMethod === 'string' ? body.paymentMethod : ''
   const notes = sanitizeText(body?.notes, MAX_NOTES_LENGTH)
@@ -44,6 +45,10 @@ export async function POST(request: NextRequest) {
 
   if (deliveryType === 'delivery' && !addressId) {
     return jsonError('Selecciona una direccion.', 400)
+  }
+
+  if (deliveryType === 'pickup' && !pickupLocationId) {
+    return jsonError('Selecciona un local para recojo.', 400)
   }
 
   if (!PAYMENT_METHODS.has(paymentMethod)) {
@@ -90,6 +95,7 @@ export async function POST(request: NextRequest) {
     p_payment_method: paymentMethod,
     p_notes: notes,
     p_items: normalizedItems,
+    p_pickup_location_id: deliveryType === 'pickup' ? pickupLocationId : null,
   })
 
   if (checkoutError || !orderId) {
@@ -100,6 +106,11 @@ export async function POST(request: NextRequest) {
     orderId,
     eventType: 'order.created',
   })
+
+  if (paymentMethod === 'culqi') {
+    const { data: order } = await supabase.from('orders').select('total').eq('id', orderId).maybeSingle()
+    return NextResponse.json({ orderId, total: order?.total ?? null })
+  }
 
   return NextResponse.json({ orderId })
 }
