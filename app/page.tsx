@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
-import { getCatalog } from '@/lib/v2/catalog'
+import { getFeaturedProducts } from '@/lib/v2/catalog'
 import { Hero } from '@/components/v2/hero'
 import { SectionHeading } from '@/components/v2/section-heading'
 import { TrustBadges } from '@/components/v2/trust-badges'
@@ -9,11 +9,9 @@ import { Button } from '@/components/v2/ui/button'
 
 export default async function V2HomePage() {
   const supabase = await createClient()
-  const { products } = await getCatalog(supabase)
-
   // No real "most ordered" metric exists yet, so this is an honest "featured" pick
   // (discounted first) rather than a fabricated popularity claim.
-  const featured = [...products].sort((a, b) => (b.discount_percent || 0) - (a.discount_percent || 0)).slice(0, 8)
+  const featured = await getFeaturedProducts(supabase, 8)
 
   return (
     <main>

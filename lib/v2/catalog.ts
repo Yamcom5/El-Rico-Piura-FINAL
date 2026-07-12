@@ -107,6 +107,27 @@ function mergeExtras(
   return Array.from(byId.values())
 }
 
+function mapProductRow(
+  product: Record<string, unknown>,
+  discountRows: RawDiscount[],
+  extras: CatalogExtra[],
+): CatalogProduct {
+  const productId = String(product.id)
+  const categoryId = String(product.category_id)
+  const discount = pickDiscount(discountRows, productId, categoryId)
+  const pricing = priceWithDiscount(Number(product.price), discount)
+
+  return {
+    id: productId,
+    name: String(product.name),
+    description: product.description as string | null,
+    image_url: product.image_url as string | null,
+    category_id: categoryId,
+    ...pricing,
+    extras,
+  }
+}
+
 export async function getCatalog(supabase: SupabaseClient) {
   const today = new Date().toISOString().slice(0, 10)
   const [categories, products, discounts, productExtras, categoryExtras] = await Promise.all([
@@ -136,26 +157,45 @@ export async function getCatalog(supabase: SupabaseClient) {
   const productExtraRows = (productExtras.data || []) as Array<Record<string, unknown>>
   const categoryExtraRows = (categoryExtras.data || []) as Array<Record<string, unknown>>
 
-  const mappedProducts: CatalogProduct[] = ((products.data || []) as Array<Record<string, unknown>>).map((product) => {
-    const productId = String(product.id)
-    const categoryId = String(product.category_id)
-    const discount = pickDiscount(discountRows, productId, categoryId)
-    const pricing = priceWithDiscount(Number(product.price), discount)
-    return {
-      id: productId,
-      name: String(product.name),
-      description: product.description as string | null,
-      image_url: product.image_url as string | null,
-      category_id: categoryId,
-      ...pricing,
-      extras: mergeExtras(productExtraRows, categoryExtraRows, productId, categoryId),
-    }
-  })
+  const mappedProducts: CatalogProduct[] = ((products.data || []) as Array<Record<string, unknown>>).map((product) =>
+    mapProductRow(
+      product,
+      discountRows,
+      mergeExtras(productExtraRows, categoryExtraRows, String(product.id), String(product.category_id)),
+    ),
+  )
 
   return {
     categories: (categories.data || []) as CatalogCategory[],
     products: mappedProducts,
   }
+}
+
+export async function getFeaturedProducts(supabase: SupabaseClient, limit = 8) {
+  const today = new Date().toISOString().slice(0, 10)
+  const [products, discounts] = await Promise.all([
+    supabase
+      .from('products')
+      .select('id, name, description, price, image_url, category_id')
+      .eq('is_available', true)
+      .order('order_index', { ascending: true }),
+    supabase
+      .from('discounts')
+      .select('id, type, value, target_type, category_id, product_id')
+      .eq('is_active', true)
+      .or(`starts_at.is.null,starts_at.lte.${today}`)
+      .or(`ends_at.is.null,ends_at.gte.${today}`),
+  ])
+
+  if (products.error) throw products.error
+  if (discounts.error) throw discounts.error
+
+  const discountRows = (discounts.data || []) as RawDiscount[]
+
+  return ((products.data || []) as Array<Record<string, unknown>>)
+    .map((product) => mapProductRow(product, discountRows, []))
+    .sort((a, b) => (b.discount_percent || 0) - (a.discount_percent || 0))
+    .slice(0, limit)
 }
 
 export async function getProductDetail(supabase: SupabaseClient, productId: string): Promise<ProductDetailV2 | null> {

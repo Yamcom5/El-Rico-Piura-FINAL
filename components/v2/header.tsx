@@ -1,15 +1,14 @@
 'use client'
 
 import Link from 'next/link'
+import dynamic from 'next/dynamic'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
-import { LogOut, Menu, ShoppingBag, User, X } from 'lucide-react'
+import { LogOut, Menu, Search, ShoppingBag, User, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useCartV2 } from '@/lib/v2/cart-context'
 import { useUserV2 } from '@/lib/v2/use-user'
 import { createClient } from '@/lib/supabase/client'
-import { HeaderSearch } from '@/components/v2/header-search'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,6 +21,23 @@ const NAV_LINKS = [
   { href: '/', label: 'Inicio' },
   { href: '/menu', label: 'Menú' },
 ]
+
+const HeaderSearch = dynamic(
+  () => import('@/components/v2/header-search').then((module) => module.HeaderSearch),
+  {
+    ssr: false,
+    loading: () => (
+      <button
+        type="button"
+        disabled
+        aria-label="Cargando busqueda"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-v2)] text-[var(--brand-deep)]"
+      >
+        <Search className="h-5 w-5" />
+      </button>
+    ),
+  },
+)
 
 export function Header() {
   const pathname = usePathname()
@@ -127,14 +143,8 @@ export function Header() {
         </div>
       </div>
 
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.nav
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden border-t border-[var(--border-c)] bg-[var(--brand-deep)] md:hidden"
-          >
+      {mobileOpen && (
+        <nav className="overflow-hidden border-t border-[var(--border-c)] bg-[var(--brand-deep)] md:hidden">
             <div className="flex flex-col gap-1 px-4 py-3">
               {navLinks.map((link) => (
                 <Link
@@ -187,9 +197,8 @@ export function Header() {
                 </div>
               )}
             </div>
-          </motion.nav>
-        )}
-      </AnimatePresence>
+        </nav>
+      )}
     </header>
   )
 }
