@@ -1,12 +1,28 @@
+import { createRequestId, logWarn, measureDuration } from '@/lib/observability/logger'
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/admin-auth'
 import { recordAuditEvent } from '@/lib/order-events'
 import { isValidUuid, normalizeSafeImageUrl, sanitizeText } from '@/lib/security'
 import { getAdminProductsData } from '@/lib/v2/admin'
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const startTime = typeof performance !== 'undefined' ? performance.now() : Date.now()
+  const requestId = createRequestId(request)
   const admin = await requireAdmin()
-  if ('error' in admin) return admin.error
+  if ('error' in admin) {
+    const errorResponse = admin.error as NextResponse
+    errorResponse.headers.set('x-request-id', requestId)
+    logWarn('api.admin.products.denied', {
+      requestId,
+      method: 'GET',
+      route: '/api/admin/products',
+      status: errorResponse.status,
+      durationMs: measureDuration(startTime),
+      message: 'Administrative access denied',
+      reason: 'missing_or_invalid_session',
+    })
+    return errorResponse
+  }
 
   const data = await getAdminProductsData(admin.supabase)
   const [extrasResult, productExtrasResult] = await Promise.all([

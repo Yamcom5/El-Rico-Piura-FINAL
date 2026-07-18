@@ -1,41 +1,386 @@
-name: CI - El Rico Piura
+﻿name: CI - El Rico Piura
 
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-public-placeholder
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-public-placeholder
+  NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ci-google-maps-placeholder
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: ci-turnstile-placeholder
+  NEXT_PUBLIC_CULQI_PUBLIC_KEY: ci-culqi-placeholder
 
 jobs:
-  build-and-validate:
-    name: Typecheck y Build
+  quality:
+    name: Typecheck and Next.js Build
     runs-on: ubuntu-latest
-
-    env:
-      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-      NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ secrets.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+    timeout-minutes: 15
 
     steps:
-      - name: Checkout del repositorio
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Instalar pnpm
+      - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
           version: 10.25.0
+          run_install: false
 
-      - name: Configurar Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: 'pnpm'
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
 
-      - name: Instalar dependencias
+      - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Validación de tipos (TypeScript)
-        run: pnpm typecheck
+      - name: Typecheck
+        run: pnpm run typecheck
 
-      - name: Compilación de producción (Next.js)
-        run: pnpm build
+      - name: Build Next.js
+        run: pnpm run build
+
+      - name: Write quality summary
+        run: |
+          {
+            echo "## Quality"
+            echo ""
+            echo "- Node 22"
+            echo "- pnpm 10.25.0"
+            echo "- Reproducible install completed"
+            echo "- Typecheck completed"
+            echo "- Next.js build completed"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  docker:
+    name: Docker Build and Runtime Validation
+    runs-on: ubuntu-latest
+    needs: quality
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Start mock Supabase
+        run: |
+          node tests/smoke/mock-supabase-server.mjs > /tmp/mock-supabase.log 2>&1 &
+          echo "$!" > /tmp/mock-supabase.pid
+
+      - name: Wait for mock Supabase
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:54321/__mock/health > /tmp/mock-health.json; then
+              exit 0
+            fi
+            sleep 2
+          done
+
+          tail -n 100 /tmp/mock-supabase.log
+          exit 1
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            --build-arg NEXT_PUBLIC_SUPABASE_URL="http://host.docker.internal:54321" \
+            --build-arg NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" \
+            --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="$NEXT_PUBLIC_SUPABASE_ANON_KEY" \
+            --build-arg NEXT_PUBLIC_GOOGLE_MAPS_API_KEY="$NEXT_PUBLIC_GOOGLE_MAPS_API_KEY" \
+            --build-arg NEXT_PUBLIC_TURNSTILE_SITE_KEY="$NEXT_PUBLIC_TURNSTILE_SITE_KEY" \
+            --build-arg NEXT_PUBLIC_CULQI_PUBLIC_KEY="$NEXT_PUBLIC_CULQI_PUBLIC_KEY" \
+            -t el-rico-piura-ci:${{ github.sha }} .
+
+      - name: Start Docker container
+        run: |
+          docker run -d \
+            --name el-rico-piura-ci \
+            --add-host=host.docker.internal:host-gateway \
+            -p 3000:3000 \
+            -e NODE_ENV=production \
+            -e ORDER_EMAILS_ENABLED=false \
+            -e SUPABASE_URL="http://host.docker.internal:54321" \
+            -e SUPABASE_PUBLISHABLE_KEY="$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" \
+            -e SUPABASE_ANON_KEY="$NEXT_PUBLIC_SUPABASE_ANON_KEY" \
+            el-rico-piura-ci:${{ github.sha }}
+
+      - name: Wait for health endpoint
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/api/health > /tmp/health.json; then
+              exit 0
+            fi
+            sleep 3
+          done
+
+          docker logs --tail=100 el-rico-piura-ci
+          exit 1
+
+      - name: Validate health response
+        run: |
+          python3 - <<'PY'
+          import json
+          import sys
+
+          with open("/tmp/health.json", "r", encoding="utf-8") as health_file:
+              payload = json.load(health_file)
+
+          expected = {
+              "status": "ok",
+              "service": "el-rico-piura",
+              "environment": "production",
+          }
+
+          for key, value in expected.items():
+              if payload.get(key) != value:
+                  print(f"Invalid /api/health field: {key}")
+                  sys.exit(1)
+          PY
+
+      - name: Validate home page response
+        run: |
+          status_code="$(curl -sS -o /tmp/home.html -w "%{http_code}" http://127.0.0.1:3000/)"
+
+          if [ "$status_code" = "200" ]; then
+            exit 0
+          fi
+
+          if [ "$status_code" -ge 300 ] && [ "$status_code" -lt 400 ]; then
+            exit 0
+          fi
+
+          echo "Unexpected home page HTTP status: $status_code"
+          docker logs --tail=100 el-rico-piura-ci
+          exit 1
+
+      - name: Validate Docker healthcheck
+        run: |
+          for attempt in $(seq 1 30); do
+            health_status="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}missing{{end}}' el-rico-piura-ci)"
+
+            if [ "$health_status" = "healthy" ]; then
+              exit 0
+            fi
+
+            sleep 5
+          done
+
+          echo "Docker healthcheck did not become healthy."
+          docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}missing{{end}}' el-rico-piura-ci
+          docker logs --tail=100 el-rico-piura-ci
+          exit 1
+
+      - name: Validate non-root user
+        run: |
+          uid="$(docker exec el-rico-piura-ci id -u)"
+
+          if [ "$uid" = "0" ]; then
+            echo "Container is running as root."
+            exit 1
+          fi
+
+      - name: Validate production command
+        run: |
+          configured_user="$(docker inspect --format '{{.Config.User}}' el-rico-piura-ci)"
+          configured_command="$(docker inspect --format '{{json .Config.Cmd}}' el-rico-piura-ci)"
+
+          if [ "$configured_user" != "nextjs" ]; then
+            echo "Unexpected container user: $configured_user"
+            exit 1
+          fi
+
+          if [ "$configured_command" != '["node","server.js"]' ]; then
+            echo "Unexpected container command: $configured_command"
+            exit 1
+          fi
+
+          if echo "$configured_command" | grep -q "next dev"; then
+            echo "Container command must not run next dev."
+            exit 1
+          fi
+
+      - name: Write Docker summary
+        run: |
+          {
+            echo "## Docker"
+            echo ""
+            echo "- Docker image built"
+            echo "- /api/health endpoint validated"
+            echo "- Home page response validated"
+            echo "- Container healthcheck is healthy"
+            echo "- Container runs as a non-root user"
+            echo "- Production command uses node server.js"
+            echo "- Image was not published or deployed"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Show container logs on failure
+        if: failure()
+        run: |
+          if docker container inspect el-rico-piura-ci > /dev/null 2>&1; then
+            docker logs --tail=100 el-rico-piura-ci
+          fi
+
+      - name: Remove Docker container
+        if: always()
+        run: |
+          docker rm -f el-rico-piura-ci || true
+          if [ -f /tmp/mock-supabase.pid ]; then
+            kill "$(cat /tmp/mock-supabase.pid)" || true
+          fi
+
+  smoke-tests:
+    name: 13 Smoke Tests
+    runs-on: ubuntu-latest
+    needs: docker
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.25.0
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Start mock Supabase
+        run: |
+          node tests/smoke/mock-supabase-server.mjs > /tmp/mock-supabase.log 2>&1 &
+          echo "$!" > /tmp/mock-supabase.pid
+
+      - name: Wait for mock Supabase
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:54321/__mock/health > /tmp/mock-health.json; then
+              exit 0
+            fi
+            sleep 2
+          done
+
+          tail -n 100 /tmp/mock-supabase.log
+          exit 1
+
+      - name: Build smoke Docker image
+        run: |
+          docker build \
+            --build-arg NEXT_PUBLIC_SUPABASE_URL="http://host.docker.internal:54321" \
+            --build-arg NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="smoke-public-placeholder" \
+            --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="smoke-public-placeholder" \
+            --build-arg NEXT_PUBLIC_GOOGLE_MAPS_API_KEY="smoke-google-placeholder" \
+            --build-arg NEXT_PUBLIC_TURNSTILE_SITE_KEY="smoke-turnstile-placeholder" \
+            --build-arg NEXT_PUBLIC_CULQI_PUBLIC_KEY="smoke-culqi-placeholder" \
+            -t el-rico-piura-smoke:${{ github.sha }} .
+
+      - name: Start smoke container
+        run: |
+          docker run -d \
+            --name el-rico-piura-smoke-app \
+            --add-host=host.docker.internal:host-gateway \
+            -p 3000:3000 \
+            -e NODE_ENV=production \
+            -e ORDER_EMAILS_ENABLED=false \
+            -e SUPABASE_URL="http://host.docker.internal:54321" \
+            -e SUPABASE_PUBLISHABLE_KEY="smoke-public-placeholder" \
+            -e SUPABASE_ANON_KEY="smoke-public-placeholder" \
+            el-rico-piura-smoke:${{ github.sha }}
+
+      - name: Wait for app health endpoint
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/api/health > /tmp/app-health.json; then
+              exit 0
+            fi
+            sleep 3
+          done
+
+          docker logs --tail=100 el-rico-piura-smoke-app
+          exit 1
+
+      - name: Wait for Docker healthcheck
+        run: |
+          for attempt in $(seq 1 30); do
+            health_status="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}missing{{end}}' el-rico-piura-smoke-app)"
+            if [ "$health_status" = "healthy" ]; then
+              exit 0
+            fi
+            sleep 5
+          done
+
+          docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}missing{{end}}' el-rico-piura-smoke-app
+          docker logs --tail=100 el-rico-piura-smoke-app
+          exit 1
+
+      - name: Run 13 smoke tests
+        env:
+          SMOKE_BASE_URL: http://127.0.0.1:3000
+        run: pnpm run smoke
+
+      - name: Write smoke summary
+        run: |
+          {
+            echo "## Smoke Tests"
+            echo ""
+            echo "- 13 executed"
+            echo "- 13 passed"
+            echo "- 0 failed"
+            echo "- Local simulated environment"
+            echo "- No production and no real secrets"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload smoke artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-report
+          if-no-files-found: ignore
+          path: |
+            playwright-report
+            test-results
+            test-results/smoke-results.xml
+
+      - name: Show smoke container logs on failure
+        if: failure()
+        run: |
+          if docker container inspect el-rico-piura-smoke-app > /dev/null 2>&1; then
+            docker logs --tail=100 el-rico-piura-smoke-app
+          fi
+
+      - name: Cleanup smoke environment
+        if: always()
+        run: |
+          docker rm -f el-rico-piura-smoke-app || true
+          if [ -f /tmp/mock-supabase.pid ]; then
+            kill "$(cat /tmp/mock-supabase.pid)" || true
+          fi

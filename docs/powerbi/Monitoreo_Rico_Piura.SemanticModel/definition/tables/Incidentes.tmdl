@@ -1,0 +1,153 @@
+/// Incidentes simulados para el dashboard academico de monitoreo de El Rico Piura.
+table Incidentes
+	lineageTag: 661f4735-2181-4cb7-a583-e5b8da0ea567
+
+	/// Identificador unico del ticket simulado.
+	column ID_ticket
+		dataType: string
+		isNullable: false
+		lineageTag: 1b76f176-fdec-4889-ae23-eb68afec49ad
+		summarizeBy: none
+		sourceColumn: ID_ticket
+
+	column descripcion
+		dataType: string
+		lineageTag: 42297738-03f3-4075-a21b-3dfcb4fcf55d
+		summarizeBy: none
+		sourceColumn: descripcion
+
+	column fecha
+		dataType: dateTime
+		isNullable: false
+		lineageTag: 54d4fb31-97d4-41cc-b482-afcfb1638507
+		summarizeBy: none
+		sourceColumn: fecha
+
+	column hora
+		dataType: dateTime
+		isNullable: false
+		lineageTag: a77cd436-bd40-409e-b568-6e0fec3dedf7
+		summarizeBy: none
+		sourceColumn: hora
+
+	column urgencia
+		dataType: string
+		lineageTag: 88be9a9a-551b-45e6-a21e-e4b740f9f3a0
+		summarizeBy: none
+		sourceColumn: urgencia
+
+	column canal_reporte
+		dataType: string
+		lineageTag: 199c0572-5a90-4717-b5fd-a0dd638c2269
+		summarizeBy: none
+		sourceColumn: canal_reporte
+
+	column prioridad
+		dataType: string
+		lineageTag: 8c0f5fcd-1221-473f-9b8c-434179780b46
+		summarizeBy: none
+		sourceColumn: prioridad
+
+	column categoria
+		dataType: string
+		lineageTag: 0728adbb-d108-4310-b0e9-1a63bb40766f
+		summarizeBy: none
+		sourceColumn: categoria
+
+	column asignado_a
+		dataType: string
+		lineageTag: f1b1e006-f3f0-47f6-9ce8-587a2e252371
+		summarizeBy: none
+		sourceColumn: asignado_a
+
+	column estado
+		dataType: string
+		lineageTag: 4805b08c-6bb7-4a5d-8900-e1824001d4f0
+		summarizeBy: none
+		sourceColumn: estado
+
+	column tipo_registro
+		dataType: string
+		lineageTag: cb2da5ae-c3ce-419f-8744-8411fb69afc8
+		summarizeBy: none
+		sourceColumn: tipo_registro
+
+	column impacto
+		dataType: string
+		lineageTag: abd6d3dd-ad74-4b8f-b06b-6e5cbcae40d6
+		summarizeBy: none
+		sourceColumn: impacto
+
+	column fecha_cierre
+		dataType: dateTime
+		lineageTag: aaee4a18-4be3-4796-992e-e7ea2975ee8b
+		summarizeBy: none
+		sourceColumn: fecha_cierre
+
+	column hora_cierre
+		dataType: dateTime
+		lineageTag: 4698bbcc-d826-4d8f-9212-67870277eff3
+		summarizeBy: none
+		sourceColumn: hora_cierre
+
+	column tiempo_resolucion_horas
+		dataType: double
+		lineageTag: 4da1da5e-c01b-438a-8bd9-0cc9c5a74ef1
+		summarizeBy: none
+		sourceColumn: tiempo_resolucion_horas
+
+	column sla_objetivo_horas
+		dataType: int64
+		isNullable: false
+		lineageTag: b6d4a601-0299-4c52-9ef8-282e825764e7
+		summarizeBy: none
+		sourceColumn: sla_objetivo_horas
+
+	column cumplimiento_sla
+		dataType: string
+		lineageTag: a835d329-d19f-4056-8d90-0946ba09fbfe
+		summarizeBy: none
+		sourceColumn: cumplimiento_sla
+
+	column solucion_aplicada
+		dataType: string
+		lineageTag: 08932472-768f-4a63-8101-438f0e509646
+		summarizeBy: none
+		sourceColumn: solucion_aplicada
+
+	column evidencia
+		dataType: string
+		lineageTag: e4b494f8-3568-444d-b836-11b0c75bce97
+		summarizeBy: none
+		sourceColumn: evidencia
+
+	partition Incidentes = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\Said\Desktop\Proyectos\El-Rico-Piura-main\docs\monitoring\incidentes_simulados.csv"), [Delimiter=";", Columns=19, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {
+				        {"ID_ticket", type text},
+				        {"descripcion", type text},
+				        {"fecha", type date},
+				        {"hora", type time},
+				        {"urgencia", type text},
+				        {"canal_reporte", type text},
+				        {"prioridad", type text},
+				        {"categoria", type text},
+				        {"asignado_a", type text},
+				        {"estado", type text},
+				        {"tipo_registro", type text},
+				        {"impacto", type text},
+				        {"fecha_cierre", type nullable date},
+				        {"hora_cierre", type nullable time},
+				        {"tiempo_resolucion_horas", type nullable number},
+				        {"sla_objetivo_horas", Int64.Type},
+				        {"cumplimiento_sla", type text},
+				        {"solucion_aplicada", type text},
+				        {"evidencia", type text}
+				    }, "es-PE")
+				in
+				    ChangedTypes
+

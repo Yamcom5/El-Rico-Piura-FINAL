@@ -1,0 +1,133 @@
+/// Incidentes simulados para el dashboard academico de monitoreo de El Rico Piura.
+table Incidentes
+
+	/// Identificador unico del ticket simulado.
+	column ID_ticket
+		dataType: string
+		isNullable: false
+		summarizeBy: none
+		sourceColumn: ID_ticket
+
+	column descripcion
+		dataType: string
+		summarizeBy: none
+		sourceColumn: descripcion
+
+	column fecha
+		dataType: dateTime
+		isNullable: false
+		summarizeBy: none
+		sourceColumn: fecha
+
+	column hora
+		dataType: dateTime
+		isNullable: false
+		summarizeBy: none
+		sourceColumn: hora
+
+	column urgencia
+		dataType: string
+		summarizeBy: none
+		sourceColumn: urgencia
+
+	column canal_reporte
+		dataType: string
+		summarizeBy: none
+		sourceColumn: canal_reporte
+
+	column prioridad
+		dataType: string
+		summarizeBy: none
+		sourceColumn: prioridad
+
+	column categoria
+		dataType: string
+		summarizeBy: none
+		sourceColumn: categoria
+
+	column asignado_a
+		dataType: string
+		summarizeBy: none
+		sourceColumn: asignado_a
+
+	column estado
+		dataType: string
+		summarizeBy: none
+		sourceColumn: estado
+
+	column tipo_registro
+		dataType: string
+		summarizeBy: none
+		sourceColumn: tipo_registro
+
+	column impacto
+		dataType: string
+		summarizeBy: none
+		sourceColumn: impacto
+
+	column fecha_cierre
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: fecha_cierre
+
+	column hora_cierre
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: hora_cierre
+
+	column tiempo_resolucion_horas
+		dataType: double
+		summarizeBy: none
+		sourceColumn: tiempo_resolucion_horas
+
+	column sla_objetivo_horas
+		dataType: int64
+		isNullable: false
+		summarizeBy: none
+		sourceColumn: sla_objetivo_horas
+
+	column cumplimiento_sla
+		dataType: string
+		summarizeBy: none
+		sourceColumn: cumplimiento_sla
+
+	column solucion_aplicada
+		dataType: string
+		summarizeBy: none
+		sourceColumn: solucion_aplicada
+
+	column evidencia
+		dataType: string
+		summarizeBy: none
+		sourceColumn: evidencia
+
+	partition Incidentes = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\Said\Desktop\Proyectos\El-Rico-Piura-main\docs\monitoring\incidentes_simulados.csv"), [Delimiter=";", Columns=19, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {
+				        {"ID_ticket", type text},
+				        {"descripcion", type text},
+				        {"fecha", type date},
+				        {"hora", type time},
+				        {"urgencia", type text},
+				        {"canal_reporte", type text},
+				        {"prioridad", type text},
+				        {"categoria", type text},
+				        {"asignado_a", type text},
+				        {"estado", type text},
+				        {"tipo_registro", type text},
+				        {"impacto", type text},
+				        {"fecha_cierre", type nullable date},
+				        {"hora_cierre", type nullable time},
+				        {"tiempo_resolucion_horas", type nullable number},
+				        {"sla_objetivo_horas", Int64.Type},
+				        {"cumplimiento_sla", type text},
+				        {"solucion_aplicada", type text},
+				        {"evidencia", type text}
+				    }, "es-PE")
+				in
+				    ChangedTypes
+

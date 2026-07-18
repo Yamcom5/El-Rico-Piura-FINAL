@@ -1,0 +1,55 @@
+/// Tabla calendario para analizar incidentes entre abril y julio de 2026.
+table Calendario
+
+	column Fecha
+		isNameInferred
+		sourceColumn: [Fecha]
+
+	column Año
+		isNameInferred
+		sourceColumn: [Año]
+
+	column MesNumero
+		isNameInferred
+		sourceColumn: [MesNumero]
+
+	/// Nombre del mes en español.
+	column Mes
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mes]
+		sortByColumn: MesNumero
+
+	/// Periodo año-mes ordenable.
+	column AñoMes
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [AñoMes]
+		sortByColumn: OrdenAñoMes
+
+	column OrdenAñoMes
+		isNameInferred
+		sourceColumn: [OrdenAñoMes]
+
+	partition Calendario = calculated
+		mode: import
+		source =
+				VAR Base = CALENDAR(DATE(2026, 4, 1), DATE(2026, 7, 31))
+				RETURN
+				    SELECTCOLUMNS(
+				        ADDCOLUMNS(
+				            Base,
+				            "Año", YEAR([Date]),
+				            "MesNumero", MONTH([Date]),
+				            "Mes", SWITCH(MONTH([Date]), 1, "Enero", 2, "Febrero", 3, "Marzo", 4, "Abril", 5, "Mayo", 6, "Junio", 7, "Julio", 8, "Agosto", 9, "Septiembre", 10, "Octubre", 11, "Noviembre", 12, "Diciembre"),
+				            "AñoMes", FORMAT([Date], "yyyy-MM"),
+				            "OrdenAñoMes", YEAR([Date]) * 100 + MONTH([Date])
+				        ),
+				        "Fecha", [Date],
+				        "Año", [Año],
+				        "MesNumero", [MesNumero],
+				        "Mes", [Mes],
+				        "AñoMes", [AñoMes],
+				        "OrdenAñoMes", [OrdenAñoMes]
+				    )
+

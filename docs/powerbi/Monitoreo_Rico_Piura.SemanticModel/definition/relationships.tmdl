@@ -1,0 +1,4 @@
+relationship Calendario_Fecha_Incidentes_fecha
+	fromColumn: Incidentes.fecha
+	toColumn: Calendario.Fecha
+

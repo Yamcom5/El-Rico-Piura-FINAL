@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "4b0176e331f1a89a9b09",
+  "displayName": "Clasificación de incidentes",
+  "displayOption": "FitToPage",
+  "height": 1450,
+  "width": 1700
+}

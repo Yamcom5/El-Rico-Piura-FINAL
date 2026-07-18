@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Monitoreo_Rico_Piura"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "ec62fac9-79a7-4196-8bc1-d16fe355a3ee"
+  }
+}

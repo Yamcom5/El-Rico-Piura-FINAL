@@ -1,0 +1,157 @@
+/// Tabla contenedora exclusiva para medidas del dashboard de monitoreo de incidentes.
+table _Medidas
+	lineageTag: 45bf775b-1356-40e7-9550-5d855929e37e
+
+	/// Cuenta total de tickets del dataset de incidentes simulados.
+	measure 'Total Tickets' = COUNTROWS(Incidentes)
+		formatString: #,0
+		lineageTag: d5d92e18-9978-4678-8daf-82569d2c60e1
+
+	/// Cuenta los tickets cuyo estado final es Resuelto o Cerrado.
+	measure 'Tickets Resueltos o Cerrados' =
+			CALCULATE(
+			    [Total Tickets],
+			    Incidentes[estado] IN {"Resuelto", "Cerrado"}
+			)
+		formatString: #,0
+		lineageTag: efbd2f18-5f3a-4e78-aac2-6d9023b9688b
+
+	/// Cuenta los tickets que siguen abiertos o en atencion.
+	measure 'Tickets en Curso' =
+			CALCULATE(
+			    [Total Tickets],
+			    Incidentes[estado] IN {"Abierto", "Asignado", "En proceso", "En espera"}
+			)
+		formatString: #,0
+		lineageTag: 5e49ee81-e45f-499a-8ee4-c62095c707ca
+
+	/// Cuenta los tickets resueltos dentro del SLA objetivo.
+	measure 'Tickets Cumplen SLA' =
+			CALCULATE(
+			    [Total Tickets],
+			    Incidentes[cumplimiento_sla] = "Cumple"
+			)
+		formatString: #,0
+		lineageTag: cf068459-0dfa-4b34-8b90-3ae366e62da9
+
+	/// Cuenta los tickets resueltos fuera del SLA objetivo.
+	measure 'Tickets Fuera de SLA' =
+			CALCULATE(
+			    [Total Tickets],
+			    Incidentes[cumplimiento_sla] = "No cumple"
+			)
+		formatString: #,0
+		lineageTag: 257cea1a-42a7-4aba-afdd-0e82cd105cb5
+
+	/// Porcentaje de tickets resueltos o cerrados que cumplen SLA.
+	measure 'Cumplimiento SLA %' =
+			DIVIDE(
+			    [Tickets Cumplen SLA],
+			    [Tickets Resueltos o Cerrados]
+			)
+		formatString: 0.0%
+		lineageTag: d6d7e542-1d40-4ee4-b36c-7ca7f4e907a5
+
+	/// Promedio de horas de resolucion solo para tickets resueltos o cerrados.
+	measure 'Tiempo Promedio Resolución (h)' =
+			CALCULATE(
+			    AVERAGE(Incidentes[tiempo_resolucion_horas]),
+			    Incidentes[estado] IN {"Resuelto", "Cerrado"}
+			)
+		formatString: 0.00
+		lineageTag: e98fb38b-24b7-4745-8b4a-645ab823da43
+
+	/// Cuenta tickets P1 que no estan resueltos ni cerrados; devuelve 0 si no hay casos.
+	measure 'Tickets P1 en Curso' =
+			COALESCE(
+			    CALCULATE(
+			        [Total Tickets],
+			        FILTER(
+			            Incidentes,
+			            Incidentes[prioridad] = "P1"
+			                && NOT(Incidentes[estado] IN {"Resuelto", "Cerrado"})
+			        )
+			    ),
+			    0
+			)
+		formatString: #,0
+		lineageTag: ecbb17f3-7b5b-4de6-9d57-ede528b65406
+
+	/// Devuelve el nombre del mes con mayor cantidad de tickets.
+	measure 'Mes con Más Incidentes' =
+			VAR Meses =
+			    ADDCOLUMNS(
+			        VALUES(Calendario[Mes]),
+			        "@Tickets", [Total Tickets],
+			        "@Orden", MIN(Calendario[MesNumero])
+			    )
+			VAR TopMes =
+			    TOPN(1, Meses, [@Tickets], DESC, [@Orden], ASC)
+			RETURN
+			    CONCATENATEX(TopMes, Calendario[Mes], ", ")
+		lineageTag: 2f16c913-d18b-41c2-80c6-4a93005480c4
+
+	/// Devuelve la cantidad de incidentes del mes con mayor volumen.
+	measure 'Incidentes del Mes Máximo' =
+			VAR Meses =
+			    ADDCOLUMNS(
+			        VALUES(Calendario[AñoMes]),
+			        "@Tickets", [Total Tickets]
+			    )
+			RETURN
+			    MAXX(Meses, [@Tickets])
+		formatString: #,0
+		lineageTag: 77fc4786-669a-45a7-bb96-7eb79198d815
+
+	/// Indicador textual de cumplimiento SLA.
+	measure 'Estado SLA' =
+			VAR Valor = [Cumplimiento SLA %]
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        Valor >= 0.95, "Verde",
+			        Valor >= 0.85 && Valor < 0.95, "Amarillo",
+			        "Rojo"
+			    )
+		lineageTag: 9ac66f49-8ac0-4d1e-b966-1f803093e4cc
+
+	/// Indicador textual para volumen de tickets en curso.
+	measure 'Estado Tickets en Curso' =
+			VAR Valor = [Tickets en Curso]
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        Valor <= 3, "Verde",
+			        Valor <= 5, "Amarillo",
+			        "Rojo"
+			    )
+		lineageTag: bf0884e0-02c2-47d7-a491-754d232f0971
+
+	/// Indicador textual para tickets P1 en curso.
+	measure 'Estado P1' = IF([Tickets P1 en Curso] = 0, "Verde", "Rojo")
+		lineageTag: 569b17d8-f10a-4e05-abd6-c936b8301ad6
+
+	/// Indicador textual para tiempo promedio de resolucion.
+	measure 'Estado Tiempo Resolución' =
+			VAR Valor = [Tiempo Promedio Resolución (h)]
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        Valor <= 4, "Verde",
+			        Valor <= 8, "Amarillo",
+			        "Rojo"
+			    )
+		lineageTag: e31be478-39ed-4895-9c9b-eb93efb8cbd1
+
+	/// Columna tecnica oculta para alojar medidas.
+	column Dummy
+		isHidden
+		lineageTag: 9e88f68a-d642-47ce-a9da-f1526aef2b5c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Dummy]
+
+	partition _Medidas = calculated
+		mode: import
+		source = DATATABLE("Dummy", INTEGER, {{1}})
+

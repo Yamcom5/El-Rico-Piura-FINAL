@@ -17,3 +17,7 @@ build/
 .next/
 .vercel/
 .DS_Store
+
+# Playwright reports
+playwright-report/
+test-results/

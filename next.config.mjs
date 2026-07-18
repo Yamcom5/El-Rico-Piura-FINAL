@@ -6,6 +6,7 @@ const scriptSrc = `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" :
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  output: 'standalone',
   images: {
     formats: ['image/avif', 'image/webp'],
     minimumCacheTTL: 60 * 60 * 24 * 30,

@@ -1,0 +1,141 @@
+/// Tabla contenedora exclusiva para medidas del dashboard de monitoreo de incidentes.
+table _Medidas
+
+	/// Cuenta total de tickets del dataset de incidentes simulados.
+	measure 'Total Tickets' = COUNTROWS(Incidentes)
+		formatString: #,0
+
+	/// Cuenta los tickets cuyo estado final es Resuelto o Cerrado.
+	measure 'Tickets Resueltos o Cerrados' =
+			CALCULATE(
+			    [Total Tickets],
+			    Incidentes[estado] IN {"Resuelto", "Cerrado"}
+			)
+		formatString: #,0
+
+	/// Cuenta los tickets que siguen abiertos o en atencion.
+	measure 'Tickets en Curso' =
+			CALCULATE(
+			    [Total Tickets],
+			    Incidentes[estado] IN {"Abierto", "Asignado", "En proceso", "En espera"}
+			)
+		formatString: #,0
+
+	/// Cuenta los tickets resueltos dentro del SLA objetivo.
+	measure 'Tickets Cumplen SLA' =
+			CALCULATE(
+			    [Total Tickets],
+			    Incidentes[cumplimiento_sla] = "Cumple"
+			)
+		formatString: #,0
+
+	/// Cuenta los tickets resueltos fuera del SLA objetivo.
+	measure 'Tickets Fuera de SLA' =
+			CALCULATE(
+			    [Total Tickets],
+			    Incidentes[cumplimiento_sla] = "No cumple"
+			)
+		formatString: #,0
+
+	/// Porcentaje de tickets resueltos o cerrados que cumplen SLA.
+	measure 'Cumplimiento SLA %' =
+			DIVIDE(
+			    [Tickets Cumplen SLA],
+			    [Tickets Resueltos o Cerrados]
+			)
+		formatString: 0.0%
+
+	/// Promedio de horas de resolucion solo para tickets resueltos o cerrados.
+	measure 'Tiempo Promedio Resolución (h)' =
+			CALCULATE(
+			    AVERAGE(Incidentes[tiempo_resolucion_horas]),
+			    Incidentes[estado] IN {"Resuelto", "Cerrado"}
+			)
+		formatString: 0.00
+
+	/// Cuenta tickets P1 que no estan resueltos ni cerrados; devuelve 0 si no hay casos.
+	measure 'Tickets P1 en Curso' =
+			COALESCE(
+			    CALCULATE(
+			        [Total Tickets],
+			        FILTER(
+			            Incidentes,
+			            Incidentes[prioridad] = "P1"
+			                && NOT(Incidentes[estado] IN {"Resuelto", "Cerrado"})
+			        )
+			    ),
+			    0
+			)
+		formatString: #,0
+
+	/// Devuelve el nombre del mes con mayor cantidad de tickets.
+	measure 'Mes con Más Incidentes' =
+			VAR Meses =
+			    ADDCOLUMNS(
+			        VALUES(Calendario[Mes]),
+			        "@Tickets", [Total Tickets],
+			        "@Orden", MIN(Calendario[MesNumero])
+			    )
+			VAR TopMes =
+			    TOPN(1, Meses, [@Tickets], DESC, [@Orden], ASC)
+			RETURN
+			    CONCATENATEX(TopMes, Calendario[Mes], ", ")
+
+	/// Devuelve la cantidad de incidentes del mes con mayor volumen.
+	measure 'Incidentes del Mes Máximo' =
+			VAR Meses =
+			    ADDCOLUMNS(
+			        VALUES(Calendario[AñoMes]),
+			        "@Tickets", [Total Tickets]
+			    )
+			RETURN
+			    MAXX(Meses, [@Tickets])
+		formatString: #,0
+
+	/// Indicador textual de cumplimiento SLA.
+	measure 'Estado SLA' =
+			VAR Valor = [Cumplimiento SLA %]
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        Valor >= 0.95, "Verde",
+			        Valor >= 0.85 && Valor < 0.95, "Amarillo",
+			        "Rojo"
+			    )
+
+	/// Indicador textual para volumen de tickets en curso.
+	measure 'Estado Tickets en Curso' =
+			VAR Valor = [Tickets en Curso]
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        Valor <= 3, "Verde",
+			        Valor <= 5, "Amarillo",
+			        "Rojo"
+			    )
+
+	/// Indicador textual para tickets P1 en curso.
+	measure 'Estado P1' = IF([Tickets P1 en Curso] = 0, "Verde", "Rojo")
+
+	/// Indicador textual para tiempo promedio de resolucion.
+	measure 'Estado Tiempo Resolución' =
+			VAR Valor = [Tiempo Promedio Resolución (h)]
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        Valor <= 4, "Verde",
+			        Valor <= 8, "Amarillo",
+			        "Rojo"
+			    )
+
+	/// Columna tecnica oculta para alojar medidas.
+	column Dummy
+		isHidden
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Dummy]
+
+	partition _Medidas = calculated
+		mode: import
+		source = DATATABLE("Dummy", INTEGER, {{1}})
+
