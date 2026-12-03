@@ -13,6 +13,7 @@ import {
   Package,
   Percent,
   ShoppingCart,
+  ShieldCheck,
   Store,
   Tag,
   Users,
@@ -31,9 +32,14 @@ const ADMIN_LINKS = [
   { href: '/admin/orders', label: 'Órdenes', icon: ShoppingCart },
   { href: '/admin/customers', label: 'Clientes', icon: Users },
   { href: '/admin/reports', label: 'Reportes', icon: BarChart3 },
+  { href: '/admin/audit', label: 'Auditoría', icon: ShieldCheck },
 ]
 
-export function AdminShellV2({ children, userEmail }: { children: ReactNode; userEmail: string }) {
+export function AdminShellV2({ children, userEmail, canAccessAudit }: {
+  children: ReactNode
+  userEmail: string
+  canAccessAudit?: boolean
+}) {
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -83,13 +89,14 @@ export function AdminShellV2({ children, userEmail }: { children: ReactNode; use
           </div>
 
           <nav className="flex-1 space-y-1">
-            {ADMIN_LINKS.map((link) => {
+            {ADMIN_LINKS.filter((link) => link.href !== '/admin/audit' || canAccessAudit).map((link) => {
               const active = pathname === link.href || (link.href !== '/admin' && pathname.startsWith(`${link.href}/`))
               const Icon = link.icon
               return (
                 <Link
                   key={link.href}
                   href={link.href}
+                  prefetch={link.href === '/admin/audit' ? false : undefined}
                   onClick={() => setMobileOpen(false)}
                   className={cn(
                     'flex items-center gap-3 rounded-[var(--radius-v2)] px-4 py-2.5 text-sm font-bold transition',
